@@ -987,6 +987,7 @@
 <script>
 (() => {
   'use strict';
+  let drawOverlay = () => {}, updateCard = () => {}, drawSupportNice = () => {};
 
   const I18N = {
     th: {
@@ -4010,10 +4011,7 @@ function sectionReady() { if (calcSecA > 0 && calcSecI > 0) return true; showToa
     editBody.addEventListener('change', syncEditModalPreview);
   })();
 
-})();
-</script>
-<div style="position:fixed;right:6px;bottom:30px;z-index:40;pointer-events:none;font:700 10px sans-serif;color:#fff;background:#d97706;border-radius:999px;padding:2px 8px;opacity:.9">v1.0 Beta</div>
-<script>
+
 // horizontal toolbars: mouse wheel and mouse drag scroll them (touch already swipes natively)
 (() => {
   const bar = el => {
@@ -4043,7 +4041,7 @@ function sectionReady() { if (calcSecA > 0 && calcSecI > 0) return true; showToa
   for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => { drag = null; });
   document.addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
   // ===== supports: one clean drawing style; each is drawn "ground below" and then rotated =====
-  function drawSupportNice(n, oy, pal, factor) {
+  drawSupportNice = function (n, oy, pal, factor) {
     const p = w2s(n.x, n.y, oy), s = state.symbolScale * factor;
     let rot = 0;
     if (n.support === 'roller_v') rot = -Math.PI / 2;
@@ -4080,7 +4078,7 @@ function sectionReady() { if (calcSecA > 0 && calcSecI > 0) return true; showToa
     return (mr.crit?.maxDeflMag || 0) > g.L / lim;
   }
   const worldAt = (m, x) => { const g = getGeom(m), a = state.nodes.find(q => q.id === m.n1), b = state.nodes.find(q => q.id === m.n2); return { x: a.x + (b.x - a.x) * x / g.L, y: a.y + (b.y - a.y) * x / g.L }; };
-  function drawOverlay() {
+  drawOverlay = function () {
     if (state.activeView === 'all') return;
     ctx.save();
     if (riskOn && state.results) for (const m of state.members) if (memberRisk(m)) {
@@ -4090,7 +4088,7 @@ function sectionReady() { if (calcSecA > 0 && calcSecI > 0) return true; showToa
     if (highlight) { const p = w2s(highlight.x, highlight.y); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, 15, 0, Math.PI * 2); ctx.stroke(); }
     ctx.restore();
   }
-  function updateCard() {
+  updateCard = function () {
     const box = document.getElementById('sumCard'); if (!box) return;
     if (cardRes === state.results && cardLang === state.lang) return;
     cardRes = state.results; cardLang = state.lang; highlight = null;
@@ -4181,6 +4179,8 @@ function sectionReady() { if (calcSecA > 0 && calcSecI > 0) return true; showToa
   }, 60);
 
 })();
+})();
 </script>
+<div style="position:fixed;right:6px;bottom:30px;z-index:40;pointer-events:none;font:700 10px sans-serif;color:#fff;background:#d97706;border-radius:999px;padding:2px 8px;opacity:.9">v1.0 Beta</div>
 </body>
 </html>
