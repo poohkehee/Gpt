@@ -652,12 +652,15 @@
         <button data-close="envelopeModal" type="button" class="text-xl leading-none">&times;</button>
       </div>
       <div class="p-4 space-y-3 text-xs">
+        <div class="opacity-70">ลำดับช่องตัวคูณ: DL, LL, WL, EQ, T</div>
         <div id="envelopeList" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
-        <div class="grid grid-cols-5 gap-1 pt-2 border-t">
+        <div class="grid grid-cols-4 gap-1 pt-2 border-t">
           <input id="envName" placeholder="Name" class="surface-alt px-1.5 py-1 border rounded font-mono col-span-1">
           <input id="envDL" type="number" step="0.1" value="1.2" class="surface-alt px-1.5 py-1 border rounded font-mono">
           <input id="envLL" type="number" step="0.1" value="1.6" class="surface-alt px-1.5 py-1 border rounded font-mono">
           <input id="envWL" type="number" step="0.1" value="0" class="surface-alt px-1.5 py-1 border rounded font-mono">
+          <input id="envEQ" type="number" step="0.1" value="0" placeholder="EQ" title="EQ" aria-label="EQ" class="surface-alt px-1.5 py-1 border rounded font-mono">
+          <input id="envT" type="number" step="0.1" value="0" placeholder="T" title="T" aria-label="T" class="surface-alt px-1.5 py-1 border rounded font-mono">
           <button id="btnAddEnvCombo" type="button" class="bg-violet-600 text-white font-bold rounded">+Add</button>
         </div>
         <button id="btnRunEnvelope" type="button" class="w-full py-2 bg-violet-600 hover:bg-violet-500 text-white font-bold rounded-xl shadow">รัน Envelope ทั้งหมดและแสดงกราฟ</button>
@@ -1428,7 +1431,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
   }
 
   const MODEL_AUTOSAVE_KEY = 'hongtesky_model_autosave_v1';
-  function getModelSnapshot() { return { nodes: state.nodes, members: state.members, nextNodeId: state.nextNodeId, nextMemberId: state.nextMemberId, nextLoadId: state.nextLoadId, forceUnit: state.forceUnit, lenUnit: state.lenUnit, decimals: state.decimals, combo: state.combo }; }
+  function getModelSnapshot() { return { nodes: state.nodes, members: state.members, nextNodeId: state.nextNodeId, nextMemberId: state.nextMemberId, nextLoadId: state.nextLoadId, forceUnit: state.forceUnit, lenUnit: state.lenUnit, decimals: state.decimals, combo: state.combo, envCombos: state.envCombos, selfWeightEnabled: state.selfWeightEnabled, gamma: state.gamma, alpha: state.alpha }; }
   function setSaveStatus(text) { const el = $('saveStatus'); if (el) el.textContent = text; }
   function persistModelAutosave() {
     try { localStorage.setItem(MODEL_AUTOSAVE_KEY, JSON.stringify({ version: 1, savedAt: Date.now(), model: getModelSnapshot() })); const d = I18N[state.lang] || I18N.th; setSaveStatus(`✓ ${d.autosavePrefix} ${new Date().toLocaleTimeString(isEn() ? 'en-US' : 'th-TH', { hour: '2-digit', minute: '2-digit' })}`); }
@@ -1482,6 +1485,9 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     if (d.lenUnit) out.lenUnit = LEN_TO_M[d.lenUnit] ? d.lenUnit : fail('หน่วยความยาวไม่รองรับ');
     if (d.decimals !== undefined) out.decimals = clamp(Math.round(num(d.decimals, 2, 'decimals')), 0, MAX_DECIMALS);
     if (d.combo) out.combo = Object.fromEntries(CASES.map(k => [k, num(d.combo[k], 0, `combo.${k}`)]));
+    if (Array.isArray(d.envCombos)) out.envCombos = d.envCombos.map((c, i) => ({ name: String(c.name || `C${i + 1}`).slice(0, 40), DL: Number(c.DL) || 0, LL: Number(c.LL) || 0, WL: Number(c.WL) || 0, EQ: Number(c.EQ) || 0, T: Number(c.T) || 0 }));
+    if (typeof d.selfWeightEnabled === 'boolean') out.selfWeightEnabled = d.selfWeightEnabled;
+    for (const k of ['gamma', 'alpha']) if (Number(d[k]) > 0) out[k] = Number(d[k]);
     return out;
   }
   const unitViews = {}; // grid/snap remembered per length unit
@@ -1494,11 +1500,11 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     savePrefs(); return true;
   }
   function applyModel(o) {
-    for (const k of ['nodes', 'members', 'nextNodeId', 'nextMemberId', 'nextLoadId', 'forceUnit', 'lenUnit', 'decimals', 'combo']) if (o[k] !== undefined) state[k] = o[k];
+    for (const k of ['nodes', 'members', 'nextNodeId', 'nextMemberId', 'nextLoadId', 'forceUnit', 'lenUnit', 'decimals', 'combo', 'envCombos', 'selfWeightEnabled', 'gamma', 'alpha']) if (o[k] !== undefined) state[k] = o[k];
   }
   function restoreModelAutosave() {
     try { const raw = localStorage.getItem(MODEL_AUTOSAVE_KEY); if (!raw) return false; const saved = JSON.parse(raw); if (!saved || !saved.model) return false; applyModel(sanitizeModel(saved.model, false)); return true; }
-    catch (err) { console.warn('Hongtesky autosave restore failed:', err); return false; }
+    catch (err) { console.warn('Hongtesky autosave restore failed:', err); try { const bad = localStorage.getItem(MODEL_AUTOSAVE_KEY); if (bad) localStorage.setItem(MODEL_AUTOSAVE_KEY + '_bad', bad); } catch (_) {} return false; }
   }
   function updateHistoryButtons() { $('btnUndo').disabled = state.historyIdx <= 0; $('btnRedo').disabled = state.historyIdx >= state.history.length - 1; }
   function saveHistory() {
@@ -1507,6 +1513,8 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
       if (state.historyIdx < state.history.length - 1) state.history = state.history.slice(0, state.historyIdx + 1);
       state.history.push(snapStr); if (state.history.length > 40) state.history.shift(); state.historyIdx = state.history.length - 1;
     }
+    state.envelopeData = null;
+    if (state.envelopeActive) setTimeout(() => { if (state.envelopeActive && !state.envelopeData) { runAnalysis(true); if (!state.envelopeData) { state.envelopeActive = false; updateComboBadge(); } scheduleRender(); } }, 0);
     updateHistoryButtons(); persistModelAutosave();
   }
 
@@ -1563,6 +1571,43 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     }
   }
 
+  // Templates (kN, m). n: [x, y, support, fx, fy]  m: [i, j, uniform DL, pinned]
+  const TPL = {
+    cantilever: { t: 'Cantilever (3m)', d: 'Fix • Uniform 5 + Tip Load 15 kN', n: [[0,0,'fix'],[3,0,'none',0,-15]], m: [[1,2,5]] },
+    fixed: { t: 'Fixed-Fixed Beam (6m)', d: 'Uniform 12 kN/m', n: [[0,0,'fix'],[6,0,'fix']], m: [[1,2,12]] },
+    overhang: { t: 'Overhanging Beam (6+2m)', d: 'Pin-Roller • Uniform 10 kN/m', n: [[0,0,'pin'],[6,0,'roller'],[8,0,'none']], m: [[1,2,10],[2,3,10]] },
+    gable: { t: 'Gable Frame (10m)', d: 'Fixed Base • Roof Load + Side Load', n: [[0,0,'fix'],[0,4,'none',10,0],[5,6,'none'],[10,4,'none'],[10,0,'fix']], m: [[1,2],[2,3,8],[3,4,8],[4,5]] },
+    story2: { t: '2-Story Frame (6m × 7m)', d: 'Floor Load + Side Loads', n: [[0,0,'fix'],[6,0,'fix'],[0,3.5,'none',10,0],[6,3.5,'none'],[0,7,'none',20,0],[6,7,'none']], m: [[1,3],[2,4],[3,5],[4,6],[3,4,15],[5,6,15]] },
+    pratt: { t: 'Pratt Truss (12m × 3m)', d: '20 kN at bottom joints', n: [[0,0,'pin'],[3,0,'none',0,-20],[6,0,'none',0,-20],[9,0,'none',0,-20],[12,0,'roller'],[3,3,'none'],[6,3,'none'],[9,3,'none']], m: [[1,2],[2,3],[3,4],[4,5],[6,7],[7,8],[1,6],[8,5],[2,6],[3,7],[4,8],[6,3],[8,3]].map(([a,b]) => [a,b,0,1]) },
+    warren: { t: 'Warren Truss (12m × 3m)', d: '15 kN at top joints', n: [[0,0,'pin'],[4,0,'none'],[8,0,'none'],[12,0,'roller'],[2,3,'none',0,-15],[6,3,'none',0,-15],[10,3,'none',0,-15]], m: [[1,2],[2,3],[3,4],[5,6],[6,7],[1,5],[5,2],[2,6],[6,3],[3,7],[7,4]].map(([a,b]) => [a,b,0,1]) }
+  };
+  // geometry of the four original templates, for their pictures only
+  const TPL_OLD = {
+    beam1: { n: [[0,0,'pin'],[6,0,'roller']], m: [[1,2,10]] },
+    beam3: { n: [[0,0,'pin'],[4,0,'roller'],[8,0,'roller'],[12,0,'pin']], m: [[1,2,10],[2,3],[3,4,12]] },
+    portal: { n: [[0,0,'fix'],[0,5,'none',15,0],[10,5,'none'],[10,0,'fix']], m: [[1,2],[2,3,12],[3,4]] },
+    truss: { n: [[0,0,'pin'],[4,0,'none'],[8,0,'roller'],[4,3,'none',0,-20]], m: [[1,2],[2,3],[1,4],[2,4],[3,4]] }
+  };
+  function tplThumb({ n, m }) {
+    const xs = n.map(a => a[0]), ys = n.map(a => a[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
+    const k = Math.min(96 / (w || 1), 34 / (h || 1)), P = a => [12 + (96 - w * k) / 2 + (a[0] - x0) * k, 50 - (34 - h * k) / 2 - (a[1] - y0) * k];
+    const line = (a, b, c, sw) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${sw}"/>`;
+    const arrow = (x, y, dx, dy) => line([x - dx * 11, y - dy * 11], [x, y], '#ef4444', 1.2) + `<path d="M${x} ${y}L${x - dx * 4 - dy * 2.5} ${y - dy * 4 - dx * 2.5}L${x - dx * 4 + dy * 2.5} ${y - dy * 4 + dx * 2.5}Z" fill="#ef4444"/>`;
+    let out = '';
+    for (const [i, j, q] of m) {
+      const a = P(n[i - 1]), b = P(n[j - 1]); out += line(a, b, 'currentColor', 2.2);
+      if (q) { for (let t = 0; t <= 4; t++) out += arrow(a[0] + (b[0] - a[0]) * t / 4, a[1] + (b[1] - a[1]) * t / 4 - 1, 0, 1); out += line([a[0], a[1] - 12], [b[0], b[1] - 12], '#ef4444', 1); }
+    }
+    for (const a of n) {
+      const [x, y] = P(a), sup = a[2];
+      if (sup === 'fix') out += y0 === a[1] && h ? `<path d="M${x - 6} ${y + 2}h12" stroke="#10b981" stroke-width="4"/>` : `<path d="M${x} ${y - 8}v16" stroke="#10b981" stroke-width="4"/>`;
+      else if (sup === 'pin' || sup === 'roller') out += `<path d="M${x} ${y}l-5 8h10Z" fill="#10b981"/>` + (sup === 'roller' ? `<path d="M${x - 6} ${y + 11}h12" stroke="#10b981" stroke-width="1.5"/>` : '');
+      if (a[3]) out += arrow(x - 1, y, Math.sign(a[3]), 0);
+      if (a[4]) out += arrow(x, y - 1, 0, -Math.sign(a[4]));
+    }
+    return `<svg viewBox="0 0 120 64" width="110" height="59" aria-hidden="true" style="flex:none">${out}</svg>`;
+  }
+
   function loadTemplate(tpl) {
     state.nodes = []; state.members = []; state.nextNodeId = 1; state.nextMemberId = 1; state.nextLoadId = 1;
     state.pendingNodeId = null; state.pendingDrawSegment = null; state.pendingNodeIsNew = false; state.probe = null; state.results = null; state.envelopeData = null; state.selectedMemberIds.clear();
@@ -1570,7 +1615,14 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     if (tpl === 'clear') { state.activeView = 'model'; updateViewButtons(); saveHistory(); updateStatusBar(); fitView(); return; }
     const fromUnit = state.lenUnit; state.forceUnit = 'kN'; state.lenUnit = 'm';
   adoptUnit(fromUnit); state.lockL = state.lockA = null; $('chkLockL').checked = $('chkLockA').checked = false;
-  if (tpl === 'beam1') {
+  if (TPL[tpl]) {
+      const S = TPL[tpl], ids = S.n.map(([x, y, sup, fx = 0, fy = 0]) => addNode(x, y, sup, fx, fy));
+      const frame = tpl === 'gable' || tpl === 'story2';
+      for (const [i, j, q, pin] of S.m) {
+        const mem = addMember(ids[i - 1], ids[j - 1], pin ? 'pin' : 'rigid', DEFAULT_E, pin ? 0.005 : frame ? 0.015 : DEFAULT_A, pin ? 1e-6 : frame ? 0.00025 : DEFAULT_I);
+        if (q) mem.loads.push({ id: state.nextLoadId++, type: 'uniform', loadCase: 'DL', axis: 'global', dir: 'down', w1: q, w2: q, x1: 0, x2: getGeom(mem).L });
+      }
+    } else if (tpl === 'beam1') {
       const n1 = addNode(0, 0, 'pin'), n2 = addNode(6, 0, 'roller'), m1 = addMember(n1, n2, 'rigid');
       m1.loads.push({ id: state.nextLoadId++, type: 'uniform', loadCase: 'DL', axis: 'global', dir: 'down', w1: 10, w2: 10, x1: 0, x2: 6 });
       m1.loads.push({ id: state.nextLoadId++, type: 'point', loadCase: 'LL', axis: 'global', dir: 'down', P: 25, x1: 4.5, x2: 4.5 });
@@ -1646,8 +1698,28 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
       message: 'ไม่มีจุดรองรับที่ต้านแรงแนวราบ (X) เลย โครงสร้างจะเลื่อนในแนวนอน' });
     // a fixed support (or rotational spring) also resists overturning; the singular-matrix check below still applies
     const momentSupport = state.nodes.some(n => n.support === 'fix' || (n.support === 'spring' && n.ktheta > 0));
-    if (ry < (momentSupport ? 1 : 2)) issues.push({ code: 'low_y_restraint', severity: 'error',
+    if (ry < 1 || (!momentSupport && rx + ry < 3)) issues.push({ code: 'low_y_restraint', severity: 'error',
       message: 'จุดรองรับที่ต้านแรงแนวดิ่ง (Y) มีน้อยเกินไป โครงสร้างจะพลิก/ตก' });
+
+    const mzFree = state.nodes.filter(n => n.mz && getLoadFactor(n) && !n.ktheta && n.support !== 'fix' && !state.members.some(m => m.type === 'rigid' && ((m.n1 === n.id && !m.hinge1) || (m.n2 === n.id && !m.hinge2))));
+    if (mzFree.length) issues.push({ code: 'mz_hinge', severity: 'error', message: `มีโมเมนต์กระทำที่จุดหมุนอิสระ: N${mzFree.map(n => n.id).join(', N')} (ลบ Mz หรือยึดการหมุน)`, data: mzFree.map(n => n.id) });
+
+    // Members with no path to any support while the rest of the model is supported (stray drawing)
+    const root = new Map(state.nodes.map(n => [n.id, n.id]));
+    const find = i => root.get(i) === i ? i : find(root.get(i));
+    state.members.forEach(m => root.set(find(m.n1), find(m.n2)));
+    const held = new Set(state.nodes.filter(n => n.support !== 'none').map(n => find(n.id)));
+    const floating = state.members.filter(m => !held.has(find(m.n1)));
+    // Also stray tails: hinged at the joint, other end free and unloaded (a mechanism on its own)
+    for (let again = true; again;) {
+      again = false;
+      const live = state.members.filter(m => !floating.includes(m));
+      for (const m of live) for (const [id, farHinge] of [[m.n1, m.hinge2], [m.n2, m.hinge1]]) {
+        const n = getNode(id);
+        if (!floating.includes(m) && n.support === 'none' && !n.fx && !n.fy && !n.mz && (m.type === 'pin' || farHinge) && live.filter(q => q.n1 === id || q.n2 === id).length === 1) { floating.push(m); again = true; }
+      }
+    }
+    if (floating.length && floating.length < state.members.length) issues.push({ code: 'floating', severity: 'error', message: `พบองค์อาคารลอยแยกจากโครงสร้างหลัก: M${floating.map(m => m.id).join(', M')}`, data: floating.map(m => m.id) });
 
     // Deeper DSM / Mechanism check (only when basic geometry & restraints pass)
     const hasBasicErrors = issues.some(i => i.severity === 'error');
@@ -1690,18 +1762,23 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     const zero = issues.find(i => i.code === 'zero_member');
     if (zero) plan.push(`ลบองค์อาคารความยาว ≈ 0 จำนวน ${zero.data.length} ชิ้น`);
     const iso = issues.find(i => i.code === 'isolated_node');
-    if (iso) plan.push(`ใส่ Fix ชั่วคราวที่จุดลอย ${iso.data.length} จุด (N${iso.data.join(', N')})`);
+    if (iso) plan.push(`จัดการจุดลอย N${iso.data.join(', N')}: ลบจุดที่ไม่มีโหลด ส่วนจุดที่มีโหลดจะใส่ Fix`);
+    const stray = issues.find(i => i.code === 'floating');
+    if (stray) plan.push(`ลบองค์อาคารที่ลอยแยก M${stray.data.join(', M')} พร้อมโหลดบนนั้น (ถ้าตั้งใจให้เชื่อมกัน ให้กดยกเลิกแล้วต่อจุดเอง)`);
     const noX = issues.find(i => i.code === 'no_x_restraint');
     const lowY = issues.find(i => i.code === 'low_y_restraint');
     if (noX || lowY) plan.push('เพิ่มจุดรองรับขั้นต่ำ (pin ที่จุดซ้ายสุด / roller ที่จุดขวาสุด) ให้ครบเงื่อนไขเสถียรภาพเบื้องต้น');
     const sing = issues.find(i => i.code === 'singular_k');
     if (sing) plan.push('ปรับข้อต่อหมุน/ทรัสที่ทำให้เกิดกลไก (Mechanism) หรือเพิ่มการยึดรั้งการหมุน (Fix) ตามลำดับจนเมทริกซ์ [K] ไม่เอกฐาน');
+    const mz = issues.find(i => i.code === 'mz_hinge');
+    if (mz) plan.push(`เปลี่ยนข้อหมุนที่ N${mz.data.join(', N')} เป็นข้อยึดแข็ง (Rigid)`);
+    if (noX || lowY || iso || sing) plan.push('หมายเหตุ: อาจเพิ่ม/เปลี่ยนจุดรองรับเป็น Fix และเปลี่ยนข้อหมุนหรือทรัสเป็น Rigid ตรวจผลแล้วกด Undo ได้');
     return plan;
   }
 
   function openAutoFixPreview(issues) {
     const plan = buildAutoFixPlan(issues);
-    if (!plan.length) { showToast('ไม่พบปัญหาที่ต้องแก้ไข'); return; }
+    if (!plan.length) { showToast(issues.find(i => i.code === 'mz_hinge')?.message || 'ไม่พบปัญหาที่ต้องแก้ไข', 5000); return; }
     const listHtml = plan.map(p => `<li class="mb-1">${escapeHtml(p)}</li>`).join('');
     let modal = document.getElementById('autoFixPreviewModal');
     if (!modal) {
@@ -1736,17 +1813,33 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
   }
 
   function autoFixStability() {
+    const trySolve = () => {
+      if (state.nodes.length < 2 || state.members.length < 1) return false;
+      for (const m of state.members) if (getGeom(m).rawL < 1e-4 / lenK()) return false;
+      return !!solveForCombo(state.combo);
+    };
     const issues = (state.lastStabilityIssues && state.lastStabilityIssues.length)
       ? state.lastStabilityIssues
       : checkStability().issues;
     if (!issues.length) { showToast('ไม่พบปัญหาที่ต้องแก้ไข'); return; }
     let fixedCount = 0;
+    const maySupport = () => true;
+
+    const stray = issues.find(i => i.code === 'floating');
+    if (stray) {
+      const gone = state.members.filter(m => stray.data.includes(m.id)), ends = new Set(gone.flatMap(m => [m.n1, m.n2]));
+      state.members = state.members.filter(m => !stray.data.includes(m.id));
+      state.nodes = state.nodes.filter(n => !ends.has(n.id) || state.members.some(m => m.n1 === n.id || m.n2 === n.id));
+      state.selectedMemberIds.clear(); state.selectedNodeIds.clear(); fixedCount += gone.length;
+    }
 
     const dup = issues.find(i => i.code === 'dup_nodes');
     if (dup) {
       for (const [idA, idB] of dup.data) {
-        const a = getNode(idA), b = getNode(idB);
-        if (!a || !b) continue;
+        let a = getNode(idA), b = getNode(idB);
+        const busy = q => q.support !== 'none' || q.fx || q.fy || q.mz;
+        if (a && b && busy(b) && !busy(a)) [a, b] = [b, a];
+        if (!a || !b || busy(b)) continue; // both carry data: leave for the user
         state.members.forEach(m => { if (m.n1 === b.id) m.n1 = a.id; if (m.n2 === b.id) m.n2 = a.id; });
         state.nodes = state.nodes.filter(n => n.id !== b.id);
         fixedCount++;
@@ -1760,7 +1853,8 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     const connected = new Set();
     state.members.forEach(m => { connected.add(m.n1); connected.add(m.n2); });
     state.nodes.forEach(n => {
-      if (!connected.has(n.id) && n.support === 'none') { n.support = 'fix'; fixedCount++; }
+      if (!connected.has(n.id) && n.support === 'none' && !n.fx && !n.fy && !n.mz) { state.nodes = state.nodes.filter(q => q.id !== n.id); fixedCount++; }
+      else if (!connected.has(n.id) && n.support === 'none' && maySupport()) { n.support = 'fix'; fixedCount++; }
     });
 
     let rx = 0, ry = 0;
@@ -1769,7 +1863,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
       else if (n.support === 'roller') ry++;
       else if (n.support === 'roller_v') rx++;
     });
-    if (state.nodes.length >= 2) {
+    if (state.nodes.length >= 2 && !trySolve() && issues.some(i => i.code === 'no_x_restraint' || i.code === 'low_y_restraint') && maySupport()) {
       const sorted = [...state.nodes].sort((a, b) => a.x - b.x);
       const firstNode = sorted[0];
       const lastNode = sorted[sorted.length - 1];
@@ -1782,15 +1876,11 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
       }
     }
 
-    const trySolve = () => {
-      if (state.nodes.length < 2 || state.members.length < 1) return false;
-      for (const m of state.members) if (getGeom(m).rawL < 1e-4 / lenK()) return false;
-      return !!solveForCombo(state.combo);
-    };
+    
 
-    let ok = false;
+    let ok = trySolve(); // already solvable: touch no supports or joints
     // Pass 1: try fixing rotational hinges / pin members that cause local mechanism
-    if (!trySolve()) {
+    if (!ok) {
       for (const m of state.members) {
         if (m.type === 'pin' || m.hinge1 || m.hinge2) {
           m.type = 'rigid'; m.hinge1 = false; m.hinge2 = false;
@@ -1800,8 +1890,11 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
       ok = trySolve();
     }
 
+    const mz = issues.find(i => i.code === 'mz_hinge');
+    if (mz) { state.members.forEach(m => mz.data.forEach(id => { if (m.n1 === id) { m.type = 'rigid'; m.hinge1 = false; } if (m.n2 === id) { m.type = 'rigid'; m.hinge2 = false; } })); fixedCount += mz.data.length; ok = trySolve(); }
+
     // Pass 2: if still singular, add rotational restraint (fix) on supported nodes
-    if (!ok) {
+    if (!ok && maySupport()) {
       for (const n of state.nodes) {
         if (n.support === 'pin' || n.support === 'roller' || n.support === 'roller_v') {
           n.support = 'fix';
@@ -1812,7 +1905,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     }
 
     // Pass 3: if still singular, add pin/fix on unsupported nodes
-    if (!ok) {
+    if (!ok && maySupport()) {
       for (const n of state.nodes) {
         if (n.support === 'none') {
           n.support = 'fix';
@@ -1936,7 +2029,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     const L = g.L, feq = [0, 0, 0, 0, 0, 0];
     if (state.selfWeightEnabled && (combo.DL || 0) !== 0) {
       const wSw = ((state.gamma || 78.5) * lenK() ** 3 / forceK()) * (m.A || 0) * (combo.DL || 0);
-      const pySw = -g.c * wSw, paxSw = g.s * wSw;
+      const pySw = -g.c * wSw, paxSw = -g.s * wSw;
       feq[0] += paxSw * L / 2; feq[3] += paxSw * L / 2;
       feq[1] += pySw * L / 2; feq[2] += pySw * L * L / 12;
       feq[4] += pySw * L / 2; feq[5] += -pySw * L * L / 12;
@@ -2035,6 +2128,8 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
         if (segL > 0) { const w1 = (ld.w1 || 0) * fac, w2 = (ld.w2 ?? ld.w1 ?? 0) * fac, wE = w1 + (w2 - w1) * ((xE - x1) / Math.max(1e-9, x2 - x1)), area = 0.5 * (w1 + wE) * segL; const cFromX1 = Math.abs(w1 + wE) > 1e-9 ? segL * (w1 + 2 * wE) / (3 * (w1 + wE)) : segL / 2; const { pax, py } = getLoadLocalProj(ld, g); N -= area * pax; V += area * py; M += area * py * (xc - (x1 + cFromX1)); }
       }
     }
+      const sw = state.selfWeightEnabled ? (state.gamma || 78.5) * lenK() ** 3 / forceK() * (m.A || 0) * (combo.DL || 0) : 0;
+      N += g.s * sw * xc; V -= g.c * sw * xc; M -= g.c * sw * xc * xc / 2;
       return { N, V, M };
     };
     const { N, V, M } = forces(xc);
@@ -2725,11 +2820,13 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
       state.pinchStartScale = state.activeView === 'all' ? state.allZoom : state.scaleX;
       state.pinchMid = { x: (t0.clientX + t1.clientX) / 2, y: (t0.clientY + t1.clientY) / 2 };
       state.camSX = state.camX; state.camSY = state.camY;
-      state.dragging = null; state.isPanning = false; state.isPinching = true;
+      if (state.dragging && state.dragging.moved) saveHistory();
+      state.pendingTap = null; state.dragging = null; state.isPanning = false; state.isPinching = true;
       scheduleRender();
       return;
     }
-    if (state.isPinching || e.button === 2) return; // right button is handled by 'contextmenu'
+    if (state.isPinching || e.button === 2) return;
+    if (e.touches && ['delete', 'hinge', 'rigid'].includes(state.mode)) { const t = e.touches[0]; state.pendingTap = { clientX: t.clientX, clientY: t.clientY, button: 0 }; return; } // act on release // right button is handled by 'contextmenu'
     const pos = getPos(e), w = s2w(pos.x, pos.y);
     if (e.button === 1 || state.spaceDown) { e.preventDefault(); startPan(pos); return; }
     state.cursor = { ...pos, alt: e.altKey }; updatePointer();
@@ -2783,6 +2880,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
       scheduleRender(); return;
     }
     if (state.isPinching) return;
+    if (state.pendingTap && e.touches && Math.hypot(e.touches[0].clientX - state.pendingTap.clientX, e.touches[0].clientY - state.pendingTap.clientY) > 10) state.pendingTap = null;
     const pos = getPos(e), w = s2w(pos.x, pos.y);
     if (state.boxSelect && state.boxSelect.active) { state.boxSelect.x2 = pos.x; state.boxSelect.y2 = pos.y; scheduleRender(); return; }
     state.cursor = { ...pos, alt: e.altKey }; updatePointer(); updateCoordReadout();
@@ -2805,6 +2903,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     if (nHN !== state.hoverNodeId || nHM !== state.hoverMemberId || isDrawMode()) { state.hoverNodeId = nHN; state.hoverMemberId = nHM; scheduleRender(); }
   }
   function onUp(e) {
+    if (state.pendingTap) { const t = state.pendingTap; state.pendingTap = null; if (!state.isPinching) onDown(t); }
     if (state.isPinching) {
       if (!e.touches || e.touches.length === 0) {
         state.isPinching = false; state.pinchStartDist = 0; state.pinchMid = null;
@@ -2845,7 +2944,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
   canvas.addEventListener('contextmenu', e => { e.preventDefault(); if (Date.now() - state.lastTouch > 1200) cancelAction(); }); // long-press on touch is not a right click
   canvas.addEventListener('mouseleave', () => { state.cursor = null; state.probe = null; state.hoverNodeId = state.hoverMemberId = null; scheduleRender(); });
   canvas.addEventListener('touchstart', e => { e.preventDefault(); state.lastTouch = Date.now(); onDown(e); }, { passive: false }); canvas.addEventListener('touchmove', e => { e.preventDefault(); state.lastTouch = Date.now(); onMove(e); }, { passive: false }); canvas.addEventListener('touchend', onUp);
-  canvas.addEventListener('touchcancel', e => { state.isPinching = false; state.pinchStartDist = 0; state.pinchMid = null; onUp(e); });
+  canvas.addEventListener('touchcancel', e => { state.pendingTap = null; state.isPinching = false; state.pinchStartDist = 0; state.pinchMid = null; onUp(e); });
   canvas.addEventListener('wheel', e => { e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.12 : 0.89, getPos(e)); }, { passive: false });
 
   function pulseAt(wx, wy) {
@@ -2945,10 +3044,13 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
       if (state.nodes.some(o => o.id !== n.id && Math.hypot(o.x - nx, o.y - ny) < minMemberLen())) { showToast('พิกัดนี้ซ้อนกับจุดต่ออื่น'); return false; }
       if (['eKx', 'eKy', 'eKt'].some(id => parseFloat($(id).value) < 0)) { showToast('ค่าสปริง kx, ky, kθ ต้องไม่ติดลบ'); return false; }
       if (nx !== n.x || ny !== n.y) { n.x = nx; n.y = ny; rescaleLoadsForNode(n.id, prev); }
+      const old = { support: n.support, kx: n.kx, ky: n.ky, ktheta: n.ktheta };
       n.support = document.querySelector('input[name="nsup"]:checked').value; n.supAngle = parseFloat(document.getElementById('eSupAng').value) || 0;
       n.kx = parseFloat(document.getElementById('eKx').value) || 0; n.ky = parseFloat(document.getElementById('eKy').value) || 0; n.ktheta = parseFloat(document.getElementById('eKt').value) || 0;
       n.dxSet = parseFloat(document.getElementById('eDx').value) || 0; n.dySet = parseFloat(document.getElementById('eDy').value) || 0; n.rzSet = parseFloat(document.getElementById('eRz').value) || 0;
       n.loadCase = document.getElementById('eLC').value; n.fx = parseFloat(document.getElementById('eFx').value) || 0; n.fy = parseFloat(document.getElementById('eFy').value) || 0; n.mz = parseFloat(document.getElementById('eMz').value) || 0;
+      if (old.support === 'spring' && n.support !== 'spring') ['kx', 'ky', 'ktheta'].forEach(k => { if (n[k] === old[k]) n[k] = 0; }); // drop leftovers, keep newly typed values
+      if (n.support !== 'spring' && (n.kx || n.ky || n.ktheta)) setTimeout(() => showToast(`⚠ N${n.id} ยังมีค่าสปริง kx/ky/kθ ที่มีผลต่อการคำนวณ`, 4500), 50);
       const la = document.getElementById('eLAng').value.trim(); n.loadAngle = la === '' ? null : (parseFloat(la) || 0); state.results = null; saveHistory(); runAnalysis(true);
     };
     document.getElementById('editModal').classList.remove('hidden');
@@ -3050,12 +3152,26 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
       } else m.loads.push({ id: state.nextLoadId++, ...updated });
       state.results = null; editingLoadId = null; pendingLoadDraft = false; saveHistory(); runAnalysis(true); showToast('เพิ่มโหลดและบันทึกอัตโนมัติแล้ว ไม่ต้องกดบันทึกซ้ำ'); openMemberModal(m);
     };
-    editSaveFn = () => { if (['mE', 'mA', 'mI'].some(id => parseFloat($(id).value) <= 0)) { showToast('E, A, I ต้องมากกว่าศูนย์'); return false; } m.type = document.getElementById('mType').value; m.dT = parseFloat(document.getElementById('mdT').value) || 0; m.E = parseFloat(document.getElementById('mE').value) || modulusFromSI(DEFAULT_E); m.A = parseFloat(document.getElementById('mA').value) || areaFromSI(DEFAULT_A); m.I = parseFloat(document.getElementById('mI').value) || inertiaFromSI(DEFAULT_I); m.hinge1 = document.getElementById('mH1').checked || m.type === 'pin'; m.hinge2 = document.getElementById('mH2').checked || m.type === 'pin'; state.results = null; saveHistory(); runAnalysis(true); };
+    editSaveFn = () => { if (['mE', 'mA', 'mI'].some(id => parseFloat($(id).value) <= 0)) { showToast('E, A, I ต้องมากกว่าศูนย์'); return false; } m.type = document.getElementById('mType').value; m.dT = parseFloat(document.getElementById('mdT').value) || 0; m.E = parseFloat(document.getElementById('mE').value) || modulusFromSI(DEFAULT_E); m.A = parseFloat(document.getElementById('mA').value) || areaFromSI(DEFAULT_A); m.I = parseFloat(document.getElementById('mI').value) || inertiaFromSI(DEFAULT_I); m.hinge1 = document.getElementById('mH1').checked || m.type === 'pin'; m.hinge2 = document.getElementById('mH2').checked || m.type === 'pin'; state.results = null; saveHistory(); runAnalysis(true); if (m.dT && !state.combo.T) setTimeout(() => showToast('⚠ ใส่ ΔT แล้ว แต่ Load Combo ตั้ง T = 0 จึงยังไม่ถูกคิด', 4500), 50); };
     document.getElementById('editModal').classList.remove('hidden');
   }
 
-  // Splitting replaces the member and its loads are not carried over, so ask first.
-  function confirmLoadLoss(m) { return !m.loads.length || confirm(`M${m.id} มีโหลด ${m.loads.length} รายการ ซึ่งจะถูกลบเมื่อแบ่งคาน ต้องการทำต่อหรือไม่?`); }
+  // Carry loads over to the new segments; pts = cut positions [0, ..., L] along the old member.
+  function splitLoads(loads, segs, pts) {
+    for (const ld of loads) {
+      const x1 = ld.x1 || 0, x2 = ld.x2 ?? pts[pts.length - 1];
+      let first = true;
+      const put = (seg, extra) => { seg.loads.push({ ...ld, ...extra, id: first ? ld.id : state.nextLoadId++ }); first = false; };
+      if (ld.type !== 'uniform') {
+        let i = 0; while (i < segs.length - 1 && x1 >= pts[i + 1]) i++;
+        put(segs[i], { x1: x1 - pts[i], ...(ld.x2 !== undefined ? { x2: x1 - pts[i] } : {}) });
+        continue;
+      }
+      const w1 = ld.w1 || 0, w2 = ld.w2 ?? w1, w = x => w1 + (w2 - w1) * (x - x1) / Math.max(1e-9, x2 - x1);
+      segs.forEach((seg, i) => { const a = Math.max(x1, pts[i]), b = Math.min(x2, pts[i + 1]); if (b - a > 1e-9) put(seg, { x1: a - pts[i], x2: b - pts[i], w1: w(a), w2: w(b) }); });
+    }
+  }
+  // end splitLoads
 
   function openSplitModal(m) {
     state.splitMemberId = m.id; const g = getGeom(m); document.getElementById('splitTitle').textContent = `Split M${m.id} (L = ${fmt(g.L)} ${state.lenUnit})`; document.getElementById('splitUnitL').textContent = state.lenUnit; document.getElementById('inpSplitDist').value = Number((g.L / 2).toPrecision(12)); document.getElementById('splitModal').classList.remove('hidden');
@@ -3063,10 +3179,10 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
   document.getElementById('btnConfirmSplit').onclick = () => {
     const m = getMember(state.splitMemberId); if (!m) return; const g = getGeom(m), mode = document.querySelector('input[name="splitMode"]:checked').value; let cuts = [];
     if (mode === 'half') cuts = [g.L / 2]; else if (mode === 'dist') { const x = parseFloat(document.getElementById('inpSplitDist').value); if (!x || x <= 0 || x >= g.L) { showToast(`ระยะแบ่งต้องอยู่ระหว่าง 0 ถึง ${fmt(g.L)} ${state.lenUnit}`); return; } cuts = [x]; } else { const n = Math.max(2, Math.min(20, parseInt(document.getElementById('inpSplitN').value, 10) || 2)); for (let i = 1; i < n; i++) cuts.push((g.L * i) / n); }
-    if (!confirmLoadLoss(m)) return;
-    const pts = [0, ...cuts, g.L], newNodes = [g.n1]; for (let i = 1; i < pts.length - 1; i++) { const t = pts[i] / g.L; newNodes.push(getNode(addNode(g.n1.x + g.dx * t, g.n1.y + g.dy * t))); } newNodes.push(g.n2);
+        const pts = [0, ...cuts, g.L], newNodes = [g.n1]; for (let i = 1; i < pts.length - 1; i++) { const t = pts[i] / g.L; newNodes.push(getNode(addNode(g.n1.x + g.dx * t, g.n1.y + g.dy * t))); } newNodes.push(g.n2);
     state.members = state.members.filter(x => x.id !== m.id);
     for (let i = 0; i < newNodes.length - 1; i++) { const seg = addMember(newNodes[i].id, newNodes[i + 1].id, m.type, m.E, m.A, m.I); seg.hinge1 = i === 0 ? m.hinge1 : false; seg.hinge2 = i === newNodes.length - 2 ? m.hinge2 : false; seg.dT = m.dT || 0; }
+    splitLoads(m.loads, state.members.slice(1 - newNodes.length), pts);
     document.getElementById('splitModal').classList.add('hidden'); state.results = null; saveHistory(); updateStatusBar(); runAnalysis(true);
   };
 
@@ -3086,10 +3202,9 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
   document.getElementById('btnConfirmInsertMid').onclick = () => {
     const m = getMember(state.insertMidMemberId); if (!m) return; const g = getGeom(m), rt = parseFloat(document.getElementById('inpMidRatio').value); if (!Number.isFinite(rt) || rt <= 0.005 || rt >= 0.995) { showToast('Ratio must be 0.01–0.99'); return; }
     const sup = document.querySelector('input[name="midSup"]:checked').value, jnt = document.querySelector('input[name="midJoint"]:checked').value, isH = jnt === 'hinge';
-    if (!confirmLoadLoss(m)) return;
-    const midId = addNode(g.n1.x + g.dx * rt, g.n1.y + g.dy * rt, sup); state.members = state.members.filter(x => x.id !== m.id);
+        const midId = addNode(g.n1.x + g.dx * rt, g.n1.y + g.dy * rt, sup); state.members = state.members.filter(x => x.id !== m.id);
     const s1 = addMember(g.n1.id, midId, m.type, m.E, m.A, m.I), s2 = addMember(midId, g.n2.id, m.type, m.E, m.A, m.I);
-    s1.hinge1 = m.hinge1; s1.hinge2 = isH; s2.hinge1 = isH; s2.hinge2 = m.hinge2; s1.dT = s2.dT = m.dT || 0;
+    s1.hinge1 = m.hinge1; s1.hinge2 = isH; s2.hinge1 = isH; s2.hinge2 = m.hinge2; s1.dT = s2.dT = m.dT || 0; splitLoads(m.loads, [s1, s2], [0, g.L * rt, g.L]);
     document.getElementById('insertMidModal').classList.add('hidden'); state.results = null; saveHistory(); updateStatusBar(); runAnalysis(true); showToast('Inserted node/support');
   };
 
@@ -3193,11 +3308,11 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
   document.getElementById('btnCsvMatrix').onclick = () => { if (!state.results) return; downloadCSV('hongtesky_globalK.csv', state.results.K); };
 
   function renderEnvelopeModal() {
-    document.getElementById('envelopeList').innerHTML = state.envCombos.map((c, i) => `<div class="flex items-center justify-between surface-alt border rounded-lg px-2.5 py-1.5 font-mono"><span><b>${escapeHtml(c.name)}</b>: ${c.DL}D + ${c.LL}L + ${c.WL}W</span><button type="button" data-dei="${i}" class="text-red-500 font-bold">×</button></div>`).join('');
-    document.querySelectorAll('[data-dei]').forEach(btn => btn.onclick = () => { state.envCombos.splice(Number(btn.dataset.dei), 1); renderEnvelopeModal(); });
+    document.getElementById('envelopeList').innerHTML = state.envCombos.map((c, i) => `<div class="flex items-center justify-between surface-alt border rounded-lg px-2.5 py-1.5 font-mono"><span><b>${escapeHtml(c.name)}</b>: ${c.DL}D + ${c.LL}L + ${c.WL}W + ${c.EQ || 0}E + ${c.T || 0}T</span><button type="button" data-dei="${i}" class="text-red-500 font-bold">×</button></div>`).join('');
+    document.querySelectorAll('[data-dei]').forEach(btn => btn.onclick = () => { state.envCombos.splice(Number(btn.dataset.dei), 1); saveHistory(); renderEnvelopeModal(); });
   }
   document.getElementById('btnEnvelopeModal').onclick = () => { renderEnvelopeModal(); document.getElementById('envelopeModal').classList.remove('hidden'); };
-  document.getElementById('btnAddEnvCombo').onclick = () => { state.envCombos.push({ name: document.getElementById('envName').value.trim() || `C${state.envCombos.length + 1}`, DL: parseFloat(document.getElementById('envDL').value) || 0, LL: parseFloat(document.getElementById('envLL').value) || 0, WL: parseFloat(document.getElementById('envWL').value) || 0, EQ: 0, T: 0 }); renderEnvelopeModal(); };
+  document.getElementById('btnAddEnvCombo').onclick = () => { state.envCombos.push({ name: document.getElementById('envName').value.trim() || `C${state.envCombos.length + 1}`, DL: parseFloat(document.getElementById('envDL').value) || 0, LL: parseFloat(document.getElementById('envLL').value) || 0, WL: parseFloat(document.getElementById('envWL').value) || 0, EQ: parseFloat(document.getElementById('envEQ').value) || 0, T: parseFloat(document.getElementById('envT').value) || 0 }); saveHistory(); renderEnvelopeModal(); };
   document.getElementById('btnRunEnvelope').onclick = () => { document.getElementById('envelopeModal').classList.add('hidden'); if (state.activeView !== 'axial' && state.activeView !== 'shear' && state.activeView !== 'moment') setView('moment'); runEnvelopeAnalysis(false); if (state.envelopeActive) showCanvasLoading(); };
   document.getElementById('btnEnvelopeToggle').onclick = () => { if (!state.envelopeActive) { runEnvelopeAnalysis(false); if (state.envelopeActive) showCanvasLoading(); } else { state.envelopeActive = false; updateComboBadge(); scheduleRender(); } };
 
@@ -3375,7 +3490,11 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     if (e.key === 'Enter') { if (tag !== 'button' && state.pendingDrawSegment) { e.preventDefault(); commitPendingDrawSegment(); } return; }
     if (e.key === '?' || e.key === 'F1' || (e.code === 'Slash' && e.shiftKey)) { e.preventDefault(); openHelp(); return; }
     if (e.key === 'Delete' || e.key === 'Backspace') {
-      if (state.selectedMemberIds.size) { state.members = state.members.filter(m => !state.selectedMemberIds.has(m.id)); state.selectedMemberIds.clear(); state.results = null; saveHistory(); updateStatusBar(); runAnalysis(true); scheduleRender(); }
+      if (state.selectedMemberIds.size || state.selectedNodeIds.size) {
+        state.members = state.members.filter(m => !state.selectedMemberIds.has(m.id));
+        state.nodes = state.nodes.filter(n => !state.selectedNodeIds.has(n.id) || state.members.some(m => m.n1 === n.id || m.n2 === n.id));
+        state.selectedMemberIds.clear(); state.selectedNodeIds.clear(); state.results = null; updateMultiSelectBar(); saveHistory(); updateStatusBar(); runAnalysis(true); scheduleRender();
+      }
       return;
     }
     if (PAN_KEYS[e.key]) {
@@ -3415,6 +3534,15 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
 
   document.getElementById('btnClear').onclick = () => loadTemplate('clear');
   document.getElementById('btnWizard').onclick = () => document.getElementById('wizardModal').classList.remove('hidden');
+  {
+    const clearBtn = document.querySelector('button[data-tpl="clear"]');
+    for (const [key, S] of Object.entries(TPL)) {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.tpl = key; b.className = 'surface-alt w-full text-left p-3 rounded-xl border hover:border-blue-500 transition';
+      b.innerHTML = `<div class="font-bold text-sm">${S.t}</div><div class="opacity-70">${S.d}</div>`; clearBtn.before(b);
+    }
+    clearBtn.parentElement.style.cssText += ';max-height:70vh;overflow-y:auto';
+    document.querySelectorAll('[data-tpl]').forEach(b => { const S = TPL[b.dataset.tpl] || TPL_OLD[b.dataset.tpl]; if (!S) return; b.innerHTML = `<div style="display:flex;align-items:center;gap:10px">${tplThumb(S)}<div>${b.innerHTML}</div></div>`; });
+  }
   document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { loadTemplate(b.dataset.tpl); document.getElementById('wizardModal').classList.add('hidden'); });
   document.getElementById('btnZoomIn').onclick = () => zoomBy(1.2);
   document.getElementById('btnZoomOut').onclick = () => zoomBy(0.83);
@@ -3440,7 +3568,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
 
   document.getElementById('btnComboModal').onclick = () => { document.getElementById('cmbDL').value = state.combo.DL; document.getElementById('cmbLL').value = state.combo.LL; document.getElementById('cmbWL').value = state.combo.WL; document.getElementById('cmbEQ').value = state.combo.EQ; document.getElementById('cmbT').value = state.combo.T; document.getElementById('chkSelfWeight').checked = state.selfWeightEnabled; { const el = document.getElementById('inpGamma'); el.step = 'any'; el.value = +(state.gamma * lenK() ** 3 / forceK()).toPrecision(10); el.previousElementSibling.textContent = `γ (${state.forceUnit}/${state.lenUnit}³)`; } document.getElementById('inpAlpha').value = state.alpha; document.getElementById('comboModal').classList.remove('hidden'); };
   document.querySelectorAll('.combo-preset').forEach(b => b.onclick = () => { const [dl,ll,wl,eq,t] = b.dataset.combo.split(',').map(Number); document.getElementById('cmbDL').value = dl; document.getElementById('cmbLL').value = ll; document.getElementById('cmbWL').value = wl; document.getElementById('cmbEQ').value = eq; document.getElementById('cmbT').value = t; });
-  document.getElementById('btnApplyCombo').onclick = () => { state.combo = { DL: parseFloat(document.getElementById('cmbDL').value) || 0, LL: parseFloat(document.getElementById('cmbLL').value) || 0, WL: parseFloat(document.getElementById('cmbWL').value) || 0, EQ: parseFloat(document.getElementById('cmbEQ').value) || 0, T: parseFloat(document.getElementById('cmbT').value) || 0 }; state.selfWeightEnabled = document.getElementById('chkSelfWeight').checked; { const g = parseFloat(document.getElementById('inpGamma').value); state.gamma = g > 0 ? g * forceK() / lenK() ** 3 : 78.5; } state.alpha = parseFloat(document.getElementById('inpAlpha').value) || 1.2e-5; state.envelopeActive = false; document.getElementById('comboModal').classList.add('hidden'); updateComboBadge(); savePrefs(); runAnalysis(false); };
+  document.getElementById('btnApplyCombo').onclick = () => { state.combo = { DL: parseFloat(document.getElementById('cmbDL').value) || 0, LL: parseFloat(document.getElementById('cmbLL').value) || 0, WL: parseFloat(document.getElementById('cmbWL').value) || 0, EQ: parseFloat(document.getElementById('cmbEQ').value) || 0, T: parseFloat(document.getElementById('cmbT').value) || 0 }; state.selfWeightEnabled = document.getElementById('chkSelfWeight').checked; { const g = parseFloat(document.getElementById('inpGamma').value); state.gamma = g > 0 ? g * forceK() / lenK() ** 3 : 78.5; } state.alpha = parseFloat(document.getElementById('inpAlpha').value) || 1.2e-5; state.envelopeActive = false; document.getElementById('comboModal').classList.add('hidden'); updateComboBadge(); saveHistory(); savePrefs(); runAnalysis(false); };
 
   // ----- section figure (display only; does not touch A / I) -----
   function sectionSvg(kind, p, lab, note) {
@@ -3561,7 +3689,7 @@ function sectionReady() { if (calcSecA > 0 && calcSecI > 0) return true; showToa
     if (!Number.isFinite(dT)) return;
     state.members.forEach(m => { if (state.selectedMemberIds.has(m.id)) m.dT = dT; });
     document.getElementById('thermalModal').classList.add('hidden');
-    saveHistory(); runAnalysis(false);
+    saveHistory(); runAnalysis(false); if (dT && !state.combo.T) setTimeout(() => showToast('⚠ ใส่ ΔT แล้ว แต่ Load Combo ตั้ง T = 0 จึงยังไม่ถูกคิด', 4500), 50);
   };
   document.getElementById('btnMultiTypeRigid').onclick = () => { state.members.forEach(m => { if (state.selectedMemberIds.has(m.id)) { m.type = 'rigid'; m.hinge1 = m.hinge2 = false; } }); saveHistory(); runAnalysis(false); };
   document.getElementById('btnMultiTypePin').onclick = () => { state.members.forEach(m => { if (state.selectedMemberIds.has(m.id)) { m.type = 'pin'; m.hinge1 = m.hinge2 = true; } }); saveHistory(); runAnalysis(false); };
@@ -4128,15 +4256,11 @@ function sectionReady() { if (calcSecA > 0 && calcSecI > 0) return true; showToa
     box.querySelector('[data-ok]').onclick = () => {
       const v = [...box.querySelectorAll('input')].map(i => parseFloat(i.value));
       if (v.some(x => !Number.isFinite(x)) || !(v[0] > 1e-3 / lenK())) { showToast(tx('ค่าไม่ถูกต้อง', 'เลขเพี้ยนละ', 'Invalid value')); return; }
-      saveHistory();
+      
       const a = state.nodes.find(q => q.id === m.n1), b = state.nodes.find(q => q.id === m.n2), r = v[0] / g.L;
-      if (Math.abs(r - 1) > 1e-5) {
-        b.x = a.x + (b.x - a.x) * r; b.y = a.y + (b.y - a.y) * r;
-        state.members.forEach(q => { const len = getGeom(q).L; q.loads.forEach(ld => { if (ld.x1 > len) ld.x1 = len; if (ld.x2 > len) ld.x2 = len; }); });
-        m.loads.forEach(ld => { if (ld.x1 !== undefined) ld.x1 *= r === 0 ? 1 : Math.min(r, v[0] / Math.max(ld.x1, ld.x2 || 0, 1e-9)); if (ld.x2 !== undefined) ld.x2 = Math.min(v[0], ld.x2 * r); });
-      }
+      if (Math.abs(r - 1) > 1e-5) { const prev = captureMemberLengths(); b.x = a.x + (b.x - a.x) * r; b.y = a.y + (b.y - a.y) * r; rescaleLoadsForNode(b.id, prev); }
       fields.forEach(([ld, k], i) => ld[k] = v[i + 1]);
-      box.remove(); state.results = null; runAnalysis(true); scheduleRender();
+      box.remove(); state.results = null; saveHistory(); runAnalysis(true); scheduleRender();
     };
     container.appendChild(box);
   }
