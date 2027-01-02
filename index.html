@@ -4,24 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hongtesky Structor Web Pro 1.0 Beta - วิเคราะห์โครงสร้าง 2 มิติ</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      // dark: utilities follow the in-app theme switch, not the OS setting
-      darkMode: ['selector', '[data-theme="dark"]'],
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Sarabun', 'Inter', 'sans-serif'],
-            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
-          }
-        }
-      }
-    };
-  </script>
   <style>
     :root {
       --bg-app: #f1f5f9;
@@ -230,6 +215,29 @@
     .sec-legend b { font-family: ui-monospace, Menlo, Consolas, monospace; }
     #sectionModal .modal-enter { max-height: 100%; overflow-y: auto; }
 
+    @media (max-width: 639px) { #stabilityBanner { flex-wrap: wrap; row-gap: 6px; } #stabilityBanner > div:first-child { flex-basis: 100%; } }
+    /* === Drawer / modal / toast / empty state === */
+    div[id$="Modal"]:not(.hidden) { animation: htBackdrop .16s ease-out; }
+    @keyframes htBackdrop { from { opacity: 0; } to { opacity: 1; } }
+    #resultsPanel:not(.hidden) { animation: htDrawer .22s cubic-bezier(.2,.8,.2,1); }
+    @keyframes htDrawer { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 639px) { div[id$="Modal"]:not(.hidden) > .modal-enter { animation: htDrawer .22s cubic-bezier(.2,.8,.2,1); } }
+    #toast:not(.hidden) { animation: htToast .22s cubic-bezier(.2,.8,.2,1); }
+    @keyframes htToast { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+    #btnEnvelopeToggle, #btnSetThermal, #activeComboBadge { transition: background-color .18s ease, color .18s ease, border-color .18s ease; }
+    .modal-enter:focus { outline: none; }
+    #emptyState { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; pointer-events: none; padding: 16px; }
+    #emptyState[hidden] { display: none; }
+    #emptyState > div { text-align: center; max-width: 300px; animation: htSlideIn .22s ease-out; }
+    #emptyState button { pointer-events: auto; }
+    .ht-skeleton { min-height: 220px; background: linear-gradient(100deg, #e2e8f0 35%, #f8fafc 50%, #e2e8f0 65%); background-size: 250% 100%; animation: htShimmer 1s linear infinite; }
+    .ht-skeleton img { visibility: hidden; }
+    @keyframes htShimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      div[id$="Modal"]:not(.hidden), div[id$="Modal"]:not(.hidden) > .modal-enter, #resultsPanel:not(.hidden), #toast:not(.hidden), #emptyState > div, .ht-skeleton { animation: none !important; }
+      #btnEnvelopeToggle, #btnSetThermal, #activeComboBadge { transition: none !important; }
+    }
+
     /* === Graph loading indicator (visual only) === */
     .ht-loading { position: absolute; inset: 0; z-index: 15; pointer-events: none; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .16s ease, visibility 0s linear .16s; }
     .ht-loading.on { opacity: 1; visibility: visible; transition: opacity .08s ease; }
@@ -249,6 +257,9 @@
       .ht-loading .ht-bar { display: none; }
     }
   </style>
+  <!-- Tailwind CSS 3.4.17 สร้างแบบ static (ไม่ใช้ CDN) • config: darkMode ['selector','[data-theme="dark"]'], font sans Sarabun/Inter, mono ui-monospace
+       ถ้าเพิ่มคลาส Tailwind ใหม่ต้องสร้างใหม่: npx tailwindcss@3.4.17 -c tailwind.config.js -o out.css --minify -->
+  <style id="tailwindStatic">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Sarabun,Inter,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.static{position:static}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.bottom-3{bottom:.75rem}.left-1{left:.25rem}.left-1\/2{left:50%}.left-2{left:.5rem}.left-2\.5{left:.625rem}.right-1{right:.25rem}.right-3{right:.75rem}.top-0{top:0}.top-0\.5{top:.125rem}.top-2{top:.5rem}.top-2\.5{top:.625rem}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.col-span-1{grid-column:span 1/span 1}.col-span-2{grid-column:span 2/span 2}.mx-0{margin-left:0;margin-right:0}.mx-0\.5{margin-left:.125rem;margin-right:.125rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-0{margin-bottom:0}.mb-0\.5{margin-bottom:.125rem}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-2\.5{margin-bottom:.625rem}.mb-3{margin-bottom:.75rem}.ml-1{margin-left:.25rem}.ml-2{margin-left:.5rem}.ml-auto{margin-left:auto}.mt-0{margin-top:0}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.block{display:block}.flex{display:flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-3{height:.75rem}.h-3\.5{height:.875rem}.h-4{height:1rem}.h-40{height:10rem}.h-5{height:1.25rem}.h-56{height:14rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-auto{height:auto}.max-h-24{max-height:6rem}.max-h-56{max-height:14rem}.max-h-\[55vh\]{max-height:55vh}.max-h-\[85vh\]{max-height:85vh}.max-h-\[88vh\]{max-height:88vh}.max-h-\[90vh\]{max-height:90vh}.w-16{width:4rem}.w-20{width:5rem}.w-24{width:6rem}.w-28{width:7rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.w-px{width:1px}.min-w-0{min-width:0}.min-w-\[66px\]{min-width:66px}.min-w-\[70px\]{min-width:70px}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xs{max-width:20rem}.flex-1{flex:1 1 0%}.flex-shrink,.shrink{flex-shrink:1}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.-translate-x-1{--tw-translate-x:-0.25rem}.-translate-x-1,.-translate-x-1\/2{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-x-1\/2{--tw-translate-x:-50%}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.select-auto{-webkit-user-select:auto;-moz-user-select:auto;user-select:auto}.resize{resize:both}.list-decimal{list-style-type:decimal}.list-disc{list-style-type:disc}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0{gap:0}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-x-4{-moz-column-gap:1rem;column-gap:1rem}.space-y-0>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0px*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0px*var(--tw-space-y-reverse))}.space-y-0\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.125rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.125rem*var(--tw-space-y-reverse))}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.rounded-t-2xl{border-top-left-radius:1rem;border-top-right-radius:1rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-t-2{border-top-width:2px}.\!border-blue-600{--tw-border-opacity:1!important;border-color:rgb(37 99 235/var(--tw-border-opacity,1))!important}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.border-amber-500\/30{border-color:rgba(245,158,11,.3)}.border-amber-500\/80{border-color:rgba(245,158,11,.8)}.border-amber-600{--tw-border-opacity:1;border-color:rgb(217 119 6/var(--tw-border-opacity,1))}.border-blue-400{--tw-border-opacity:1;border-color:rgb(96 165 250/var(--tw-border-opacity,1))}.border-blue-400\/30{border-color:rgba(96,165,250,.3)}.border-blue-400\/40{border-color:rgba(96,165,250,.4)}.border-blue-400\/50{border-color:rgba(96,165,250,.5)}.border-blue-500{--tw-border-opacity:1;border-color:rgb(59 130 246/var(--tw-border-opacity,1))}.border-blue-600{--tw-border-opacity:1;border-color:rgb(37 99 235/var(--tw-border-opacity,1))}.border-blue-700{--tw-border-opacity:1;border-color:rgb(29 78 216/var(--tw-border-opacity,1))}.border-emerald-600{--tw-border-opacity:1;border-color:rgb(5 150 105/var(--tw-border-opacity,1))}.border-orange-500{--tw-border-opacity:1;border-color:rgb(249 115 22/var(--tw-border-opacity,1))}.border-purple-400{--tw-border-opacity:1;border-color:rgb(192 132 252/var(--tw-border-opacity,1))}.border-purple-400\/30{border-color:rgba(192,132,252,.3)}.border-purple-400\/40{border-color:rgba(192,132,252,.4)}.border-red-400{--tw-border-opacity:1;border-color:rgb(248 113 113/var(--tw-border-opacity,1))}.border-red-400\/50{border-color:hsla(0,91%,71%,.5)}.border-red-500{--tw-border-opacity:1;border-color:rgb(239 68 68/var(--tw-border-opacity,1))}.border-rose-500{--tw-border-opacity:1;border-color:rgb(244 63 94/var(--tw-border-opacity,1))}.border-rose-500\/30{border-color:rgba(244,63,94,.3)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.border-slate-300\/30{border-color:rgba(203,213,225,.3)}.border-slate-300\/40{border-color:rgba(203,213,225,.4)}.border-slate-500{--tw-border-opacity:1;border-color:rgb(100 116 139/var(--tw-border-opacity,1))}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105/var(--tw-border-opacity,1))}.border-slate-600\/80{border-color:rgba(71,85,105,.8)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85/var(--tw-border-opacity,1))}.border-transparent{border-color:transparent}.border-violet-400{--tw-border-opacity:1;border-color:rgb(167 139 250/var(--tw-border-opacity,1))}.border-violet-400\/50{border-color:rgba(167,139,250,.5)}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-amber-500\/10{background-color:rgba(245,158,11,.1)}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6/var(--tw-bg-opacity,1))}.bg-blue-500{--tw-bg-opacity:1;background-color:rgb(59 130 246/var(--tw-bg-opacity,1))}.bg-blue-500\/10{background-color:rgba(59,130,246,.1)}.bg-blue-500\/15{background-color:rgba(59,130,246,.15)}.bg-blue-500\/20{background-color:rgba(59,130,246,.2)}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235/var(--tw-bg-opacity,1))}.bg-cyan-600{--tw-bg-opacity:1;background-color:rgb(8 145 178/var(--tw-bg-opacity,1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229/var(--tw-bg-opacity,1))}.bg-orange-500{--tw-bg-opacity:1;background-color:rgb(249 115 22/var(--tw-bg-opacity,1))}.bg-orange-500\/10{background-color:rgba(249,115,22,.1)}.bg-purple-500{--tw-bg-opacity:1;background-color:rgb(168 85 247/var(--tw-bg-opacity,1))}.bg-purple-500\/10{background-color:rgba(168,85,247,.1)}.bg-purple-500\/15{background-color:rgba(168,85,247,.15)}.bg-purple-600{--tw-bg-opacity:1;background-color:rgb(147 51 234/var(--tw-bg-opacity,1))}.bg-red-500{--tw-bg-opacity:1;background-color:rgb(239 68 68/var(--tw-bg-opacity,1))}.bg-red-500\/10{background-color:rgba(239,68,68,.1)}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94/var(--tw-bg-opacity,1))}.bg-rose-500\/10{background-color:rgba(244,63,94,.1)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}.bg-rose-700{--tw-bg-opacity:1;background-color:rgb(190 18 60/var(--tw-bg-opacity,1))}.bg-slate-400{--tw-bg-opacity:1;background-color:rgb(148 163 184/var(--tw-bg-opacity,1))}.bg-slate-400\/40{background-color:rgba(148,163,184,.4)}.bg-slate-500{--tw-bg-opacity:1;background-color:rgb(100 116 139/var(--tw-bg-opacity,1))}.bg-slate-500\/10{background-color:rgba(100,116,139,.1)}.bg-slate-500\/20{background-color:rgba(100,116,139,.2)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-900\/95{background-color:rgba(15,23,42,.95)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23/var(--tw-bg-opacity,1))}.bg-slate-950\/60{background-color:rgba(2,6,23,.6)}.bg-slate-950\/70{background-color:rgba(2,6,23,.7)}.bg-teal-600{--tw-bg-opacity:1;background-color:rgb(13 148 136/var(--tw-bg-opacity,1))}.bg-violet-500{--tw-bg-opacity:1;background-color:rgb(139 92 246/var(--tw-bg-opacity,1))}.bg-violet-500\/10{background-color:rgba(139,92,246,.1)}.bg-violet-600{--tw-bg-opacity:1;background-color:rgb(124 58 237/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.object-contain{-o-object-fit:contain;object-fit:contain}.p-0{padding:0}.p-1{padding:.25rem}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-4{padding:1rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0{padding-top:0;padding-bottom:0}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-2{padding-bottom:.5rem}.pl-4{padding-left:1rem}.pl-5{padding-left:1.25rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-3{padding-top:.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}.font-sans{font-family:Sarabun,Inter,sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[12px\]{font-size:12px}.text-\[8px\]{font-size:8px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-wide{letter-spacing:.025em}.\!text-amber-200{--tw-text-opacity:1!important;color:rgb(253 230 138/var(--tw-text-opacity,1))!important}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11/var(--tw-text-opacity,1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250/var(--tw-text-opacity,1))}.text-blue-500{--tw-text-opacity:1;color:rgb(59 130 246/var(--tw-text-opacity,1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235/var(--tw-text-opacity,1))}.text-cyan-600{--tw-text-opacity:1;color:rgb(8 145 178/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-500{--tw-text-opacity:1;color:rgb(16 185 129/var(--tw-text-opacity,1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.text-fuchsia-500{--tw-text-opacity:1;color:rgb(217 70 239/var(--tw-text-opacity,1))}.text-indigo-500{--tw-text-opacity:1;color:rgb(99 102 241/var(--tw-text-opacity,1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229/var(--tw-text-opacity,1))}.text-orange-500{--tw-text-opacity:1;color:rgb(249 115 22/var(--tw-text-opacity,1))}.text-orange-600{--tw-text-opacity:1;color:rgb(234 88 12/var(--tw-text-opacity,1))}.text-purple-500{--tw-text-opacity:1;color:rgb(168 85 247/var(--tw-text-opacity,1))}.text-purple-600{--tw-text-opacity:1;color:rgb(147 51 234/var(--tw-text-opacity,1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68/var(--tw-text-opacity,1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38/var(--tw-text-opacity,1))}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94/var(--tw-text-opacity,1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252/var(--tw-text-opacity,1))}.text-sky-500{--tw-text-opacity:1;color:rgb(14 165 233/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-teal-500{--tw-text-opacity:1;color:rgb(20 184 166/var(--tw-text-opacity,1))}.text-teal-600{--tw-text-opacity:1;color:rgb(13 148 136/var(--tw-text-opacity,1))}.text-violet-600{--tw-text-opacity:1;color:rgb(124 58 237/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.accent-amber-500{accent-color:#f59e0b}.accent-blue-500{accent-color:#3b82f6}.accent-blue-600{accent-color:#2563eb}.accent-emerald-600{accent-color:#059669}.accent-fuchsia-500{accent-color:#d946ef}.accent-indigo-500{accent-color:#6366f1}.accent-indigo-600{accent-color:#4f46e5}.accent-purple-500{accent-color:#a855f7}.accent-red-500{accent-color:#ef4444}.accent-rose-500{accent-color:#f43f5e}.accent-teal-600{accent-color:#0d9488}.opacity-60{opacity:.6}.opacity-70{opacity:.7}.opacity-75{opacity:.75}.opacity-80{opacity:.8}.opacity-90{opacity:.9}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-2xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgba(0,0,0,.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color)}.shadow-inner,.shadow-lg{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.outline{outline-style:solid}.blur{--tw-blur:blur(8px)}.blur,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px)}.backdrop-blur,.backdrop-blur-\[2px\]{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-\[2px\]{--tw-backdrop-blur:blur(2px)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.hover\:border-blue-500:hover{--tw-border-opacity:1;border-color:rgb(59 130 246/var(--tw-border-opacity,1))}.hover\:border-indigo-500:hover{--tw-border-opacity:1;border-color:rgb(99 102 241/var(--tw-border-opacity,1))}.hover\:border-purple-500:hover{--tw-border-opacity:1;border-color:rgb(168 85 247/var(--tw-border-opacity,1))}.hover\:bg-amber-500:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.hover\:bg-amber-500\/20:hover{background-color:rgba(245,158,11,.2)}.hover\:bg-blue-500:hover{--tw-bg-opacity:1;background-color:rgb(59 130 246/var(--tw-bg-opacity,1))}.hover\:bg-blue-500\/10:hover{background-color:rgba(59,130,246,.1)}.hover\:bg-cyan-500:hover{--tw-bg-opacity:1;background-color:rgb(6 182 212/var(--tw-bg-opacity,1))}.hover\:bg-emerald-400:hover{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.hover\:bg-emerald-500\/10:hover{background-color:rgba(16,185,129,.1)}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241/var(--tw-bg-opacity,1))}.hover\:bg-orange-500\/20:hover{background-color:rgba(249,115,22,.2)}.hover\:bg-purple-500:hover{--tw-bg-opacity:1;background-color:rgb(168 85 247/var(--tw-bg-opacity,1))}.hover\:bg-red-500\/10:hover{background-color:rgba(239,68,68,.1)}.hover\:bg-red-500\/20:hover{background-color:rgba(239,68,68,.2)}.hover\:bg-rose-500:hover{--tw-bg-opacity:1;background-color:rgb(244 63 94/var(--tw-bg-opacity,1))}.hover\:bg-slate-500\/10:hover{background-color:rgba(100,116,139,.1)}.hover\:bg-slate-500\/30:hover{background-color:rgba(100,116,139,.3)}.hover\:bg-teal-500:hover{--tw-bg-opacity:1;background-color:rgb(20 184 166/var(--tw-bg-opacity,1))}.hover\:bg-violet-500:hover{--tw-bg-opacity:1;background-color:rgb(139 92 246/var(--tw-bg-opacity,1))}.hover\:bg-violet-500\/10:hover{background-color:rgba(139,92,246,.1)}.hover\:opacity-100:hover{opacity:1}.active\:bg-emerald-600:active{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}@media (min-width:640px){.sm\:inline{display:inline}.sm\:hidden{display:none}.sm\:h-64{height:16rem}.sm\:max-w-3xl{max-width:48rem}.sm\:max-w-4xl{max-width:56rem}.sm\:max-w-lg{max-width:32rem}.sm\:max-w-md{max-width:28rem}.sm\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.sm\:items-center{align-items:center}.sm\:rounded-2xl{border-radius:1rem}.sm\:p-4{padding:1rem}.sm\:px-3{padding-left:.75rem;padding-right:.75rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}}@media (min-width:768px){.md\:inline{display:inline}.md\:flex{display:flex}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:1024px){.lg\:inline{display:inline}}@media (min-width:1280px){.xl\:inline{display:inline}}.dark\:bg-slate-900:where([data-theme=dark],[data-theme=dark] *){--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.dark\:text-amber-300:where([data-theme=dark],[data-theme=dark] *){--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.dark\:text-purple-300:where([data-theme=dark],[data-theme=dark] *){--tw-text-opacity:1;color:rgb(216 180 254/var(--tw-text-opacity,1))}.dark\:text-slate-100:where([data-theme=dark],[data-theme=dark] *){--tw-text-opacity:1;color:rgb(241 245 249/var(--tw-text-opacity,1))}.dark\:text-slate-300:where([data-theme=dark],[data-theme=dark] *){--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}</style>
 </head>
 <body class="flex flex-col font-sans select-none">
 
@@ -278,6 +289,7 @@
       <div class="hgroup">
         <button id="btnLoadJson" type="button" class="hbtn " title="เปิดไฟล์ JSON (Ctrl/⌘+O)" aria-label="เปิดไฟล์ JSON (Ctrl/⌘+O)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg></button>
         <button id="btnSaveJson" type="button" class="hbtn " title="บันทึกไฟล์ JSON (Ctrl/⌘+S)" aria-label="บันทึกไฟล์ JSON (Ctrl/⌘+S)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3h11l3 3v15H5V3zm3 0v5h7V3M8 21v-7h8v7"/></svg></button>
+        <button id="btnProjects" type="button" class="hbtn " title="โปรเจกต์ในเครื่องนี้ (J)" aria-label="โปรเจกต์ในเครื่องนี้"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7a2 2 0 012-2h4l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2zM4 11h16"/></svg></button>
         <input id="fileLoadJson" type="file" accept=".json,application/json" class="hidden">
         <button id="btnExportPng" type="button" class="hbtn " title="บันทึกภาพ PNG (ซูมอัตโนมัติ)" aria-label="บันทึกภาพ PNG (ซูมอัตโนมัติ)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h3l2-2h6l2 2h3v12H4V7zm8 9a3 3 0 100-6 3 3 0 000 6z"/></svg></button>
         <button id="btnPrintReport" type="button" class="hbtn " title="รายงาน A4 / PDF" aria-label="รายงาน A4 / PDF"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8V3h10v5M7 17H4v-7h16v7h-3m-10-3h10v7H7v-7z"/></svg></button>
@@ -381,6 +393,10 @@
         <span class="font-mono font-bold text-xs leading-none mb-1">ENV</span>
         <span>Envelope</span>
       </button>
+      <button id="btnTableEdit" type="button" class="rib-btn text-teal-600" title="ตารางแก้ไขข้อมูล (E)">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg>
+        <span id="tableBtnLabel">ตารางแก้ไข</span>
+      </button>
       <button data-mode="inspect" type="button" class="rib-btn tool-btn">
         <svg class="text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M21 21l-4.35-4.35M11 8v6m-3-3h6"/></svg>
         <span data-i18n="modeInspect">ดูค่าระยะ</span>
@@ -464,6 +480,7 @@
   <div id="filterBar" class="surface-alt border-b px-3 py-1 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0 text-[11px] z-10">
     <span class="font-bold text-purple-600 shrink-0" data-i18n="caseLabel">กรณี:</span>
     <span id="activeComboBadge" class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-600 border border-purple-400/40 font-mono font-bold shrink-0 cursor-pointer">1.0DL+1.0LL</span>
+    <button id="btnSetThermal" type="button" class="hidden px-2 py-0.5 rounded border font-bold shrink-0 text-orange-600 border-orange-500 bg-orange-500/10 hover:bg-orange-500/20"></button>
     <button id="btnEnvelopeToggle" type="button" class="px-2 py-0.5 rounded border font-semibold shrink-0 text-violet-600 border-violet-400/50 hover:bg-violet-500/10">Envelope: ปิด</button>
     <div class="h-3.5 w-px bg-slate-400/40 shrink-0 mx-0.5"></div>
     <span class="font-bold opacity-70 shrink-0" data-i18n="loadsLabel">โหลด:</span>
@@ -483,9 +500,9 @@
 
   <!-- STABILITY BANNER -->
   <div id="stabilityBanner" class="hidden surface border-b-2 border-red-500 bg-red-500/10 px-3 py-2 flex items-center justify-between gap-3 shrink-0 text-xs z-10 stability-pulse">
-    <div class="flex items-center gap-2">
-      <span class="font-bold text-red-600">⚠ พบปัญหาความเสถียร:</span>
-      <span id="stabilityMsg" class="opacity-90"></span>
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="font-bold text-red-600 shrink-0">⚠ พบปัญหาความเสถียร:</span>
+      <div id="stabilityMsg" class="opacity-90 min-w-0 max-h-24 overflow-y-auto"></div>
     </div>
     <div class="flex items-center gap-2 shrink-0">
       <button id="btnAutoFixStability" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">แก้ไขอัตโนมัติ</button>
@@ -509,6 +526,18 @@
 
   <div id="canvasContainer" class="canvas-wrap relative flex-1 w-full overflow-hidden">
     <canvas id="mainCanvas"></canvas>
+
+    <div id="emptyState" hidden>
+      <div class="surface border rounded-2xl shadow-lg p-4">
+        <div class="text-2xl" aria-hidden="true">📐</div>
+        <div id="emptyTitle" class="font-bold text-sm mt-1"></div>
+        <div id="emptyText" class="text-xs opacity-70 mt-1 leading-relaxed"></div>
+        <div class="flex gap-2 justify-center mt-3 text-xs">
+          <button id="btnEmptyDraw" type="button" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold"></button>
+          <button id="btnEmptyTpl" type="button" class="px-3 py-2 rounded-xl border font-bold"></button>
+        </div>
+      </div>
+    </div>
 
     <!-- Drawing HUD: live coordinates, snap, lock and typed input -->
     <div id="drawLengthBar" class="hidden ht-anim absolute top-2.5 left-2.5 z-20 surface border rounded-xl shadow px-2.5 py-2 text-xs space-y-1.5">
@@ -549,6 +578,7 @@
 
     <!-- Floating Zoom Controls -->
     <div class="no-print absolute bottom-3 right-3 flex flex-col gap-1.5 z-10">
+      <button id="btnUndoFloat" type="button" title="Undo" aria-label="Undo" class="sm:hidden surface w-9 h-9 rounded-lg border shadow flex items-center justify-center text-lg">↶</button>
       <button id="btnZoomIn" type="button" title="Zoom In" class="surface w-9 h-9 rounded-lg border shadow flex items-center justify-center font-bold text-lg">+</button>
       <button id="btnZoomOut" type="button" title="Zoom Out" class="surface w-9 h-9 rounded-lg border shadow flex items-center justify-center font-bold text-lg">−</button>
       <button id="btnFit" type="button" title="Fit View" class="surface w-9 h-9 rounded-lg border shadow flex items-center justify-center">
@@ -862,6 +892,35 @@
     </div>
   </div>
 
+  <div id="tableModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-enter surface w-full sm:max-w-3xl rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col border">
+      <div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center shrink-0">
+        <h3 id="tableTitle" class="font-bold text-sm">ตารางแก้ไขข้อมูล</h3>
+        <button data-close="tableModal" type="button" class="text-xl leading-none">&times;</button>
+      </div>
+      <div id="tableTabs" class="surface-alt border-b px-3 py-2 flex gap-1 overflow-x-auto no-scrollbar text-xs shrink-0"></div>
+      <div id="tableBody" class="p-3 overflow-auto flex-1 text-xs"></div>
+      <div class="surface-alt px-4 py-3 border-t flex items-center justify-between gap-2 shrink-0 text-xs">
+        <span id="tableError" class="text-red-500 font-semibold min-w-0"></span>
+        <button id="btnTableApply" type="button" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold shadow shrink-0">ใช้ค่านี้</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="projectModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-enter surface w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col border">
+      <div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center shrink-0">
+        <h3 id="projectTitle" class="font-bold text-sm">โปรเจกต์</h3>
+        <button data-close="projectModal" type="button" class="text-xl leading-none">&times;</button>
+      </div>
+      <div id="projectList" class="p-3 overflow-y-auto space-y-1.5 text-xs flex-1"></div>
+      <div class="surface-alt px-3 py-3 border-t space-y-2 shrink-0 text-xs">
+        <label class="flex items-center gap-2"><span id="projectNameLabel" class="font-semibold shrink-0">ชื่อ</span><input id="inpProjectRename" type="text" maxlength="60" class="surface border rounded-lg px-2 py-1.5 w-full min-w-0"></label>
+        <div class="flex gap-2"><button id="btnProjectNew" type="button" class="flex-1 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold"></button><button id="btnProjectCopy" type="button" class="flex-1 py-2 rounded-xl border font-bold"></button></div>
+      </div>
+    </div>
+  </div>
+
   <div id="inspectModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="modal-enter surface w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col border">
       <div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center shrink-0">
@@ -977,6 +1036,7 @@
         </div>
         <div>
           <div class="font-bold mb-1">คีย์ลัดและเมาส์</div>
+          <div class="mb-1"><kbd>E</kbd> ตารางแก้ไข • <kbd>J</kbd> โปรเจกต์ • <kbd>Enter</kbd> ยืนยันในหน้าต่าง • <kbd>Esc</kbd> ปิด/ยกเลิก</div>
           <div class="grid md:grid-cols-2 gap-x-4"><div class="flex justify-between gap-2 border-b border-slate-300/30 py-0.5"><span>วาดคาน / วาด Truss</span><span class="text-right"><kbd>B</kbd> / <kbd>T</kbd></span></div><div class="flex justify-between gap-2 border-b border-slate-300/30 py-0.5"><span>เลือก-ย้าย / เลือกหลายชิ้น</span><span class="text-right"><kbd>V</kbd> / <kbd>M</kbd></span></div><div class="flex justify-between gap-2 border-b border-slate-300/30 py-0.5"><span>ซัปพอร์ต / โหลดคาน / โหลดจุด</span><span class="text-right"><kbd>S</kbd> / <kbd>L</kbd> / <kbd>P</kbd></span></div><div class="flex justify-between gap-2 border-b border-slate-300/30 py-0.5"><span>ดูค่าระยะ / โหมดลบ</span><span class="text-right"><kbd>I</kbd> / <kbd>D</kbd></span></div><div class="flex justify-between gap-2 border-b border-slate-300/30 py-0.5"><span>ยืนยันเพิ่มคาน</span><span class="text-right"><kbd>Enter</kbd></span></div><div class="flex justify-between gap-2 border-b border-slate-300/30 py-0.5"><span>ยกเลิกคำสั่ง (Esc ปิดหน้าต่างด้วย)</span><span class="text-right"><kbd>Esc</kbd> หรือคลิกขวา</span></div><div class="flex justify-between gap-2 border-b border-slate-300/30 py-0.5"><span>Undo</span><span class="text-right"><kbd>Ctrl/⌘ Z</kbd></span></div><div class="flex justify-between gap-2 border-b border-slate-300/30 py-0.5"><span>Redo</span><span class="text-right"><kbd>Ctrl/⌘ Shift Z</kbd> <kbd>Ctrl/⌘ Y</kbd></span></div><div class="flex justify-between gap-2 border-b border-slate-300/30 py-0.5"><span>บันทึก / เปิด JSON</span><span class="text-right"><kbd>Ctrl/⌘ S</kbd> <kbd>Ctrl/⌘ O</kbd></span></div><div class="flex justify-between gap-2 border-b border-slate-300/30 py-0.5"><span>ลบคานที่เลือก</span><span class="text-right"><kbd>Delete</kbd></span></div><div class="flex justify-between gap-2 border-b border-slate-300/30 py-0.5"><span>ซูม (รอบตำแหน่งเมาส์)</span><span class="text-right">ล้อเมาส์ / <kbd>+</kbd> <kbd>−</kbd></span></div><div class="flex justify-between gap-2 border-b border-slate-300/30 py-0.5"><span>แพน</span><span class="text-right">ลากพื้นว่าง, ปุ่มกลาง, <kbd>Space</kbd>+ลาก, ลูกศร</span></div><div class="flex justify-between gap-2 border-b border-slate-300/30 py-0.5"><span>จัดพอดีจอ</span><span class="text-right"><kbd>F</kbd></span></div><div class="flex justify-between gap-2 border-b border-slate-300/30 py-0.5"><span>Ortho / เส้นกริด</span><span class="text-right"><kbd>O</kbd> / <kbd>G</kbd></span></div><div class="flex justify-between gap-2 border-b border-slate-300/30 py-0.5"><span>โครงสร้าง, R, AFD, SFD, BMD, Δ, ทั้งหมด</span><span class="text-right"><kbd>1</kbd>…<kbd>7</kbd></span></div><div class="flex justify-between gap-2 border-b border-slate-300/30 py-0.5"><span>เปิด/ปิดชั้นกราฟ</span><span class="text-right"><kbd>Shift</kbd> + <kbd>1</kbd>…<kbd>5</kbd></span></div><div class="flex justify-between gap-2 border-b border-slate-300/30 py-0.5"><span>วิเคราะห์</span><span class="text-right"><kbd>A</kbd></span></div><div class="flex justify-between gap-2 border-b border-slate-300/30 py-0.5"><span>เปิดหน้านี้</span><span class="text-right"><kbd>?</kbd></span></div></div>
         </div>
       </div>
@@ -1337,10 +1397,25 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
 
   function getLoadFactor(ld, combo = state.combo) { return combo[ld.loadCase || 'DL'] ?? 1; }
 
+  const comboText = (combo = state.combo) => ['DL', 'LL', 'WL', 'EQ', 'T'].filter(k => Math.abs(combo[k] || 0) > 1e-6).map(k => `${combo[k]}${k}`).join(' + ') || '0';
+  const selfWeightText = () => !state.selfWeightEnabled ? tx('Self-weight: ปิด', 'น้ำหนักตัวเอง: ไม่คิด', 'Self-weight: off')
+    : Math.abs(state.combo.DL || 0) < 1e-6 ? tx('Self-weight: เปิด แต่ DL=0 จึงไม่ถูกคิด', 'น้ำหนักตัวเอง: เปิดไว้แต่ DL=0', 'Self-weight: on, ignored (DL=0)')
+    : `${tx('Self-weight: เปิด', 'น้ำหนักตัวเอง: คิด', 'Self-weight: on')} (γ=${+((state.gamma || 78.5)).toPrecision(5)} kN/m³)`;
+  function syncThermalHint() {
+    const b = $('btnSetThermal'); if (!b) return;
+    const need = Math.abs(state.combo.T || 0) < 1e-9 && state.members.some(m => Math.abs(m.dT || 0) > 1e-9);
+    b.classList.toggle('hidden', !need);
+    if (need) b.textContent = tx('⚠ มี ΔT แต่ T=0 — กดตั้ง T=1', '⚠ ใส่ ΔT ไว้แต่ T=0 — จิ้มตั้ง T=1', '⚠ ΔT is ignored (T=0) — set T=1');
+  }
+  function enableThermal() {
+    state.combo = { ...state.combo, T: 1 }; state.results = null; saveHistory(); updateComboBadge(); runAnalysis(true); scheduleRender();
+    showToast(tx('ตั้ง T=1 ใน combo ปัจจุบันแล้ว (Ctrl+Z เพื่อย้อน)', 'ตั้ง T=1 ให้แล้ว', 'Set T=1 in the current combo (Ctrl+Z to undo)'), 3200);
+  }
   function updateComboBadge() {
     const parts = [];
     for (const k of ['DL', 'LL', 'WL', 'EQ', 'T']) { if (Math.abs(state.combo[k] || 0) > 1e-6) parts.push(`${state.combo[k]}${k}`); }
     const el = document.getElementById('activeComboBadge'); if (el) el.textContent = parts.length ? parts.join('+') : '0';
+    syncThermalHint();
     const envBtn = document.getElementById('btnEnvelopeToggle');
     if (envBtn) { const d = I18N[state.lang] || I18N.th; envBtn.textContent = state.envelopeActive ? d.envOn : d.envOff; envBtn.classList.toggle('bg-violet-600', state.envelopeActive); envBtn.classList.toggle('text-white', state.envelopeActive); }
   }
@@ -1432,9 +1507,23 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
 
   const MODEL_AUTOSAVE_KEY = 'hongtesky_model_autosave_v1';
   function getModelSnapshot() { return { nodes: state.nodes, members: state.members, nextNodeId: state.nextNodeId, nextMemberId: state.nextMemberId, nextLoadId: state.nextLoadId, forceUnit: state.forceUnit, lenUnit: state.lenUnit, decimals: state.decimals, combo: state.combo, envCombos: state.envCombos, selfWeightEnabled: state.selfWeightEnabled, gamma: state.gamma, alpha: state.alpha }; }
+  // ----- หลายโปรเจกต์: ดัชนี + สำเนาต่อโปรเจกต์; คีย์ autosave เดิมยังเขียนเหมือนเดิม -----
+  const PROJECT_INDEX_KEY = 'hongtesky_projects_v1', PROJECT_DATA_PREFIX = 'hongtesky_project_v1:', PROJECT_KEY = 'hongtesky_project_name';
+  let activeProjectId = null;
+  const newProjectId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+  const readIndex = () => { try { const i = JSON.parse(localStorage.getItem(PROJECT_INDEX_KEY)); return i && Array.isArray(i.list) ? i : { activeId: null, list: [] }; } catch (_) { return { activeId: null, list: [] }; } };
+  const writeIndex = i => localStorage.setItem(PROJECT_INDEX_KEY, JSON.stringify(i));
+  const currentName = () => ($('inpProjectName').value.trim() || 'โปรเจกต์ไม่มีชื่อ').slice(0, 60);
+  function writeProject(id, name, model, savedAt = Date.now(), makeActive = false) {
+    localStorage.setItem(PROJECT_DATA_PREFIX + id, JSON.stringify({ version: 1, savedAt, name, model }));
+    const idx = readIndex(), row = idx.list.find(p => p.id === id);
+    if (row) Object.assign(row, { name, savedAt }); else idx.list.push({ id, name, savedAt });
+    if (makeActive || !idx.activeId) idx.activeId = id;
+    writeIndex(idx);
+  }
   function setSaveStatus(text) { const el = $('saveStatus'); if (el) el.textContent = text; }
   function persistModelAutosave() {
-    try { localStorage.setItem(MODEL_AUTOSAVE_KEY, JSON.stringify({ version: 1, savedAt: Date.now(), model: getModelSnapshot() })); const d = I18N[state.lang] || I18N.th; setSaveStatus(`✓ ${d.autosavePrefix} ${new Date().toLocaleTimeString(isEn() ? 'en-US' : 'th-TH', { hour: '2-digit', minute: '2-digit' })}`); }
+    try { const savedAt = Date.now(); localStorage.setItem(MODEL_AUTOSAVE_KEY, JSON.stringify({ version: 1, savedAt, model: getModelSnapshot() })); if (activeProjectId) writeProject(activeProjectId, currentName(), getModelSnapshot(), savedAt); const d = I18N[state.lang] || I18N.th; setSaveStatus(`✓ ${d.autosavePrefix} ${new Date().toLocaleTimeString(isEn() ? 'en-US' : 'th-TH', { hour: '2-digit', minute: '2-digit' })}`); }
     catch (err) { console.warn('Hongtesky autosave unavailable:', err); const d = I18N[state.lang] || I18N.th; setSaveStatus(`⚠ ${d.autosaveFailed}`); }
   }
 
@@ -1505,6 +1594,31 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
   function restoreModelAutosave() {
     try { const raw = localStorage.getItem(MODEL_AUTOSAVE_KEY); if (!raw) return false; const saved = JSON.parse(raw); if (!saved || !saved.model) return false; applyModel(sanitizeModel(saved.model, false)); return true; }
     catch (err) { console.warn('Hongtesky autosave restore failed:', err); try { const bad = localStorage.getItem(MODEL_AUTOSAVE_KEY); if (bad) localStorage.setItem(MODEL_AUTOSAVE_KEY + '_bad', bad); } catch (_) {} return false; }
+  }
+  // เรียกครั้งเดียวตอนเริ่ม: ย้ายงานเดิมเข้าเป็นโปรเจกต์ โดยไม่ลบคีย์เดิม
+  function restoreProjects() {
+    let legacy = null, legacyName = '';
+    try { legacy = JSON.parse(localStorage.getItem(MODEL_AUTOSAVE_KEY)); legacyName = localStorage.getItem(PROJECT_KEY) || ''; } catch (_) {}
+    let idx = readIndex();
+    if (!idx.list.length) {
+      const ok = restoreModelAutosave();
+      activeProjectId = newProjectId(); if (legacyName) $('inpProjectName').value = legacyName;
+      return ok;
+    }
+    const newest = Math.max(...idx.list.map(p => p.savedAt || 0));
+    if (legacy?.model && legacy.savedAt > newest) { // ถูกบันทึกโดยไฟล์รุ่นเก่าหลังจากนั้น → เก็บเป็นโปรเจกต์แยก ไม่ทับของใคร
+      try { const id = newProjectId(); writeProject(id, `${legacyName || 'โปรเจกต์'} (กู้คืน)`.slice(0, 60), legacy.model, legacy.savedAt, true); idx = readIndex(); } catch (_) {}
+    }
+    const order = [idx.activeId, ...[...idx.list].sort((a, b) => b.savedAt - a.savedAt).map(p => p.id)];
+    for (const id of order) {
+      const row = idx.list.find(p => p.id === id); if (!row) continue;
+      try {
+        const saved = JSON.parse(localStorage.getItem(PROJECT_DATA_PREFIX + id));
+        applyModel(sanitizeModel(saved.model, false)); activeProjectId = id; $('inpProjectName').value = row.name;
+        const i = readIndex(); i.activeId = id; writeIndex(i); return true;
+      } catch (err) { console.warn('Hongtesky project unreadable (kept as is):', id, err); }
+    }
+    activeProjectId = newProjectId(); return restoreModelAutosave(); // ข้อมูลที่อ่านไม่ได้ยังคงอยู่ในคีย์เดิม
   }
   function updateHistoryButtons() { $('btnUndo').disabled = state.historyIdx <= 0; $('btnRedo').disabled = state.historyIdx >= state.history.length - 1; }
   function saveHistory() {
@@ -1671,7 +1785,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
       }
     }
     if (dupPairs.length) issues.push({ code: 'dup_nodes', severity: 'error',
-      message: `พบจุดต่อซ้อนทับกัน ${dupPairs.length} คู่ (ระยะ ≈ 0)`, data: dupPairs });
+      message: `พบจุดต่อซ้อนทับกัน ${dupPairs.length} คู่ (ระยะ ≈ 0): ${dupPairs.map(([a, b]) => `N${a}–N${b}`).join(', ')}`, data: dupPairs });
 
     const zeroMembers = state.members.filter(m => getGeom(m).rawL < 1e-4 / lenK());
     if (zeroMembers.length) issues.push({ code: 'zero_member', severity: 'error',
@@ -1685,6 +1799,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
       message: `พบจุดต่อลอย (ไม่เชื่อมกับองค์อาคารใด) ${isolated.length} จุด: N${isolated.map(n => n.id).join(', N')}`,
       data: isolated.map(n => n.id) });
 
+    const supportList = () => { const ids = state.nodes.filter(n => n.support !== 'none').map(n => `N${n.id}`); return ids.length ? ` (จุดรองรับตอนนี้: ${ids.join(', ')})` : ' (ยังไม่มีจุดรองรับเลย)'; };
     let rx = 0, ry = 0;
     state.nodes.forEach(n => {
       if (n.support === 'fix') { rx++; ry++; }
@@ -1695,11 +1810,11 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
       else if (n.support === 'spring') { if ((n.kx || 0) > 0) rx++; if ((n.ky || 0) > 0) ry++; }
     });
     if (rx < 1) issues.push({ code: 'no_x_restraint', severity: 'error',
-      message: 'ไม่มีจุดรองรับที่ต้านแรงแนวราบ (X) เลย โครงสร้างจะเลื่อนในแนวนอน' });
+      message: `ไม่มีจุดรองรับที่ต้านแรงแนวราบ (X) เลย โครงสร้างจะเลื่อนในแนวนอน${supportList()}` });
     // a fixed support (or rotational spring) also resists overturning; the singular-matrix check below still applies
     const momentSupport = state.nodes.some(n => n.support === 'fix' || (n.support === 'spring' && n.ktheta > 0));
     if (ry < 1 || (!momentSupport && rx + ry < 3)) issues.push({ code: 'low_y_restraint', severity: 'error',
-      message: 'จุดรองรับที่ต้านแรงแนวดิ่ง (Y) มีน้อยเกินไป โครงสร้างจะพลิก/ตก' });
+      message: `จุดรองรับที่ต้านแรงแนวดิ่ง (Y) มีน้อยเกินไป โครงสร้างจะพลิก/ตก${supportList()}` });
 
     const mzFree = state.nodes.filter(n => n.mz && getLoadFactor(n) && !n.ktheta && n.support !== 'fix' && !state.members.some(m => m.type === 'rigid' && ((m.n1 === n.id && !m.hinge1) || (m.n2 === n.id && !m.hinge2))));
     if (mzFree.length) issues.push({ code: 'mz_hinge', severity: 'error', message: `มีโมเมนต์กระทำที่จุดหมุนอิสระ: N${mzFree.map(n => n.id).join(', N')} (ลบ Mz หรือยึดการหมุน)`, data: mzFree.map(n => n.id) });
@@ -1727,24 +1842,33 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
       const zeroLen = state.members.some(m => getGeom(m).rawL < 1e-4 / lenK());
       if (!zeroLen) {
         const testRes = solveForCombo(state.combo);
-        if (!testRes) {
-          issues.push({
-            code: 'singular_k',
-            severity: 'error',
-            message: 'เมทริกซ์ความแข็งแกร่งเอกฐาน (Singular): โครงสร้างเคลื่อนที่ได้อิสระบางทิศทาง (Mechanism) โปรดตรวจสอบข้อต่อหมุน/จำนวนซัปพอร์ต'
-          });
-        }
+        if (!testRes) issues.push(singularIssue());
       }
     }
 
     return { stable: issues.filter(i => i.severity === 'error').length === 0, issues };
   }
 
+  function issueTargets(i) {
+    const d = i.data || [], none = { nodes: [], members: [] };
+    if (i.code === 'dup_nodes') return { ...none, nodes: d.flat() };
+    if (i.code === 'zero_member' || i.code === 'floating') return { ...none, members: d };
+    if (i.code === 'isolated_node' || i.code === 'mz_hinge' || i.code === 'singular_k') return { ...none, nodes: d };
+    if (i.code === 'no_x_restraint' || i.code === 'low_y_restraint') { const sup = state.nodes.filter(n => n.support !== 'none'); return { ...none, nodes: (sup.length ? sup : state.nodes).map(n => n.id) }; }
+    return none;
+  }
+
   function showStabilityBanner(issues) {
     const banner = document.getElementById('stabilityBanner');
     const msgEl = document.getElementById('stabilityMsg');
     if (!banner || !msgEl) return;
-    msgEl.innerHTML = issues.map(i => `&bull; ${escapeHtml(i.message)}`).join('<br>');
+    msgEl.innerHTML = issues.map((i, k) => {
+      const t = issueTargets(i);
+      return t.nodes.length || t.members.length
+        ? `<button type="button" data-issue="${k}" class="block text-left rounded px-1 hover:bg-amber-500/20">&bull; ${escapeHtml(i.message)} <span class="font-bold text-blue-600 underline whitespace-nowrap">${tx('แสดง', 'ส่องดู', 'Show')} ⌖</span></button>`
+        : `<div class="px-1">&bull; ${escapeHtml(i.message)}</div>`;
+    }).join('');
+    msgEl.onclick = e => { const b = e.target.closest('[data-issue]'); if (!b) return; const t = issueTargets(issues[Number(b.dataset.issue)]); focusTargets(t.nodes, t.members); };
     banner.classList.remove('hidden');
     state.lastStabilityIssues = issues;
   }
@@ -1823,7 +1947,6 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
       : checkStability().issues;
     if (!issues.length) { showToast('ไม่พบปัญหาที่ต้องแก้ไข'); return; }
     let fixedCount = 0;
-    const maySupport = () => true;
 
     const stray = issues.find(i => i.code === 'floating');
     if (stray) {
@@ -1854,7 +1977,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     state.members.forEach(m => { connected.add(m.n1); connected.add(m.n2); });
     state.nodes.forEach(n => {
       if (!connected.has(n.id) && n.support === 'none' && !n.fx && !n.fy && !n.mz) { state.nodes = state.nodes.filter(q => q.id !== n.id); fixedCount++; }
-      else if (!connected.has(n.id) && n.support === 'none' && maySupport()) { n.support = 'fix'; fixedCount++; }
+      else if (!connected.has(n.id) && n.support === 'none') { n.support = 'fix'; fixedCount++; }
     });
 
     let rx = 0, ry = 0;
@@ -1863,7 +1986,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
       else if (n.support === 'roller') ry++;
       else if (n.support === 'roller_v') rx++;
     });
-    if (state.nodes.length >= 2 && !trySolve() && issues.some(i => i.code === 'no_x_restraint' || i.code === 'low_y_restraint') && maySupport()) {
+    if (state.nodes.length >= 2 && !trySolve() && issues.some(i => i.code === 'no_x_restraint' || i.code === 'low_y_restraint')) {
       const sorted = [...state.nodes].sort((a, b) => a.x - b.x);
       const firstNode = sorted[0];
       const lastNode = sorted[sorted.length - 1];
@@ -1894,7 +2017,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     if (mz) { state.members.forEach(m => mz.data.forEach(id => { if (m.n1 === id) { m.type = 'rigid'; m.hinge1 = false; } if (m.n2 === id) { m.type = 'rigid'; m.hinge2 = false; } })); fixedCount += mz.data.length; ok = trySolve(); }
 
     // Pass 2: if still singular, add rotational restraint (fix) on supported nodes
-    if (!ok && maySupport()) {
+    if (!ok) {
       for (const n of state.nodes) {
         if (n.support === 'pin' || n.support === 'roller' || n.support === 'roller_v') {
           n.support = 'fix';
@@ -1905,7 +2028,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     }
 
     // Pass 3: if still singular, add pin/fix on unsupported nodes
-    if (!ok && maySupport()) {
+    if (!ok) {
       for (const n of state.nodes) {
         if (n.support === 'none') {
           n.support = 'fix';
@@ -2157,6 +2280,29 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     return { extN, extV, extM, maxDeflPt, maxDeflMag };
   }
 
+  // หา node ที่ขยับได้ใน mechanism: null vector จากคอลัมน์แรกที่ไม่มี pivot (ลำดับเดียวกับ solveLin) — ใช้แสดงผลเท่านั้น
+  let lastSingular = null;
+  function mechanismNodeIds() {
+    if (!lastSingular) return [];
+    const { A, free } = lastSingular, M = A.map(r => [...r]), n = M.length;
+    for (let i = 0; i < n; i++) {
+      let mr = i; for (let r = i + 1; r < n; r++) if (Math.abs(M[r][i]) > Math.abs(M[mr][i])) mr = r;
+      if (Math.abs(M[mr][i]) < 1e-12) {
+        const x = new Array(n).fill(0); x[i] = 1;
+        for (let j = i - 1; j >= 0; j--) { let t = 0; for (let c = j + 1; c <= i; c++) t += M[j][c] * x[c]; x[j] = -t / M[j][j]; }
+        const max = Math.max(...x.map(Math.abs));
+        return [...new Set(free.filter((_, k) => Math.abs(x[k]) > 1e-6 * max).map(d => state.nodes[Math.floor(d / 3)]?.id).filter(Boolean))];
+      }
+      [M[i], M[mr]] = [M[mr], M[i]];
+      for (let r = i + 1; r < n; r++) { const f = M[r][i] / M[i][i]; for (let c = i; c < n; c++) M[r][c] -= f * M[i][c]; }
+    }
+    return [];
+  }
+  function singularIssue() {
+    const ids = mechanismNodeIds(), where = ids.length ? ` — จุดที่ขยับได้: ${ids.slice(0, 8).map(i => `N${i}`).join(', ')}${ids.length > 8 ? ' …' : ''}` : '';
+    return { code: 'singular_k', severity: 'error', data: ids, message: `เมทริกซ์ความแข็งแกร่งเอกฐาน (Singular): โครงสร้างเคลื่อนที่ได้อิสระบางทิศทาง (Mechanism) โปรดตรวจสอบข้อต่อหมุน/จำนวนซัปพอร์ต${where}` };
+  }
+
   function solveForCombo(combo) {
     const dof = state.nodes.length * 3, idxMap = new Map(); state.nodes.forEach((n, i) => idxMap.set(n.id, i));
     const K = Array.from({ length: dof }, () => new Array(dof).fill(0)), F = new Array(dof).fill(0);
@@ -2190,7 +2336,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     state.members.forEach(m => { if (m.type === 'rigid' && !m.hinge1) hasRigidRot[idxMap.get(m.n1)] = true; if (m.type === 'rigid' && !m.hinge2) hasRigidRot[idxMap.get(m.n2)] = true; });
     hasRigidRot.forEach((h, i) => { if (!h && (state.nodes[i].ktheta || 0) === 0) resDOF[i*3+2] = true; });
     const free = []; for (let i = 0; i < dof; i++) if (!resDOF[i]) free.push(i); // no free DOF (e.g. one member fixed at both ends) is valid: all displacements are prescribed
-    const Df = !free.length ? [] : solveLin(free.map(r => free.map(c => K[r][c])), free.map(r => F[r] - prescribedD.reduce((sum, d, c) => d && hasSettlement[c] ? sum + K[r][c] * d : sum, 0))); if (!Df) return null;
+    const Df = !free.length ? [] : solveLin(free.map(r => free.map(c => K[r][c])), free.map(r => F[r] - prescribedD.reduce((sum, d, c) => d && hasSettlement[c] ? sum + K[r][c] * d : sum, 0))); if (!Df) { lastSingular = { A: free.map(r => free.map(c => K[r][c])), free }; return null; }
     const D = prescribedD.map((d, i) => hasSettlement[i] ? d : 0); free.forEach((gi, i) => D[gi] = Df[i]);
     const R = matVec(K, D).map((v, i) => v - F[i]), memRes = {};
     // K also holds the spring and inclined-roller stiffness, so take their forces out to get the support reaction
@@ -2219,11 +2365,11 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
       if (!stab.stable) { state.results = null; showStabilityBanner(stab.issues); scheduleRender(); return false; }
       hideStabilityBanner();
 
-      for (const m of state.members) if (getGeom(m).rawL < 1e-4 / lenK()) { state.results = null; if (!silent) showToast(tx(`องค์อาคาร M${m.id} ยาวประมาณ 0`, `M${m.id} สั้นจนหายละ`, `Member M${m.id} length ≈ 0`)); return false; }
+      for (const m of state.members) if (getGeom(m).rawL < 1e-4 / lenK()) { state.results = null; if (!silent) focusTargets([], [m.id]); if (!silent) showToast(tx(`องค์อาคาร M${m.id} ยาวประมาณ 0`, `M${m.id} สั้นจนหายละ`, `Member M${m.id} length ≈ 0`)); return false; }
       const res = solveForCombo(state.combo);
       if (!res) {
         state.results = null;
-        showStabilityBanner([{ message: 'เมทริกซ์ความแข็งแกร่งเอกฐาน (Singular): โครงสร้างเคลื่อนที่ได้อิสระบางทิศทาง (Mechanism) โปรดตรวจสอบข้อต่อหมุน/จำนวนซัปพอร์ต' }]);
+        showStabilityBanner([singularIssue()]);
         if (!silent) { const d = I18N[state.lang] || I18N.th; showToast(d.toastAnalysisFail || '⚠️ Unstable structure', 3000); }
         scheduleRender(); return false;
       }
@@ -2257,7 +2403,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
   function render() {
     const r = viewRect(), pal = getPalette(); state.labelBoxes = [];
     ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, r.width, r.height);
-    if (state.activeView === 'all' && state.results) { renderAllGrid(r.width, r.height, pal); afterRender(); return; }
+    if (state.activeView === 'all' && state.results) { renderAllGrid(r.width, r.height - ALL_TAG_H, pal); drawComboTag(r, pal); afterRender(); return; }
     const isSingleDiag = state.activeView !== 'model' && state.results, isCleanDiag = isSingleDiag && state.activeView !== 'reactions' && !state.showLoadsInSingle;
     if (state.showGrid && !isCleanDiag) drawGrid(r.width, r.height, pal);
     state.members.forEach(m => drawMember(m, 0, state.activeView === 'deflection', pal, isCleanDiag));
@@ -2293,14 +2439,35 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     if (state.results && state.activeView === 'reactions') drawReactions(0, pal);
     if (isSingleDiag) drawUnitTag(r, pal);
     if (!envelope && (diagKey || state.activeView === 'deflection')) drawProbe(diagKey || 'defl', 0, state.diagScale);
+    drawFlash();
+    drawComboTag(r, pal);
     drawAxisGizmo(r, pal);
-    if (!exporting) drawDrawingAids(r);
+    if (!exporting) { drawDrawingAids(r); drawHoverTip(r); }
     afterRender();
   }
   function afterRender() {
     if (exporting) return;
     drawOverlay(); updateCard();
-    updateCoordReadout(); updateProjectStatus();
+    updateCoordReadout(); updateProjectStatus(); syncThermalHint(); syncEmptyState();
+  }
+  function syncEmptyState() {
+    const box = $('emptyState'), show = !state.nodes.length && !isDrawMode();
+    if (box.hidden === !show && box.dataset.lang === state.lang) return;
+    box.hidden = !show; box.dataset.lang = state.lang;
+    $('tableBtnLabel').textContent = tx('ตารางแก้ไข', 'ตารางจูน', 'Table');
+    $('emptyTitle').textContent = tx('ยังไม่มีโครงสร้าง', 'โล่งมาก ยังไม่มีอะไร', 'No structure yet');
+    $('emptyText').textContent = tx('เริ่มวาดคานเอง (กด B) หรือเลือกจากตัวอย่าง', 'กด B วาดเอง หรือหยิบสูตรสำเร็จ', 'Draw a member (press B) or start from an example');
+    $('btnEmptyDraw').textContent = tx('วาดคาน', 'ตีคานเลย', 'Draw member');
+    $('btnEmptyTpl').textContent = tx('เปิดตัวอย่าง', 'สูตรลัด', 'Examples');
+  }
+  // tooltip เมื่อชี้ด้วยเมาส์: วางเยื้องขึ้นจากตัวชี้ ไม่บังจุดที่จะคลิก (จอสัมผัสไม่แสดง)
+  function drawHoverTip(r) {
+    if (state.activeView !== 'model' || isDrawMode() || !state.cursor || state.dragging || state.isPanning || state.boxSelect || Date.now() - state.lastTouch < 1200) return;
+    const n = state.hoverNodeId && getNode(state.hoverNodeId), m = !n && state.hoverMemberId && getMember(state.hoverMemberId);
+    if (!n && !m) return;
+    const text = n ? `N${n.id} (${fmtCoord(n.x)}, ${fmtCoord(n.y)}) ${state.lenUnit}${n.support !== 'none' ? ` • ${n.support}` : ''}`
+      : `M${m.id} • L=${fmt(getGeom(m).L)} ${state.lenUnit} • N${m.n1}–N${m.n2}${m.loads.length ? ` • ${m.loads.length} ${tx('โหลด', 'โหลด', 'loads')}` : ''}`;
+    drawChip(state.cursor.x + 16, state.cursor.y - 38, text, '#64748b', r);
   }
   function updateProjectStatus() {
     const el = $('projStatus'); if (!el) return;
@@ -2309,12 +2476,29 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     if (el.textContent !== text) { el.textContent = text; el.style.color = color; }
   }
 
+  const ALL_TAG_H = 18; // แถบบนของมุมมองกราฟทั้งหมด กันป้าย combo ทับกราฟ
+  // ----- load combo + self-weight tag (หน้าจอ, PNG, รายงาน) -----
+  function drawComboTag(r, pal) {
+    if (!state.results && !exporting) return;
+    const env = state.envelopeActive && state.envelopeData && ['axial', 'shear', 'moment'].includes(state.activeView);
+    const lines = [env ? `Envelope (${state.envelopeData.runs.length} combos)` : `Combo: ${comboText()}`, selfWeightText()];
+    if (state.activeView === 'all') {
+      ctx.save(); ctx.font = 'bold 11px Sarabun, Inter, sans-serif'; ctx.textBaseline = 'top'; ctx.fillStyle = pal.labelBold; ctx.fillText(lines.join('  •  '), 10, 3, r.width - 20); ctx.restore(); return;
+    }
+    const below = !exporting && r.width < 600 && state.activeView !== 'model' && state.activeView !== 'all';
+    const x = r.width - (exporting ? 12 : 56), y = below ? 60 : 26;
+    ctx.save(); ctx.font = 'bold 11px Sarabun, Inter, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+    const w = Math.max(...lines.map(t => ctx.measureText(t).width));
+    ctx.globalAlpha = 0.86; ctx.fillStyle = pal.bg; ctx.fillRect(x - w - 5, y - 2, w + 10, 31); ctx.globalAlpha = 1;
+    ctx.fillStyle = pal.labelBold; ctx.fillText(lines[0], x, y); ctx.fillStyle = pal.label; ctx.fillText(lines[1], x, y + 14); ctx.restore();
+  }
+
   // ----- unit + sign convention tag for single-diagram views -----
   function drawUnitTag(r, pal) {
     const fU = state.forceUnit, lU = state.lenUnit;
     const text = { axial: `N [${fU}]  +ดึง / −อัด`, shear: `V [${fU}]  แกนท้องถิ่น N1→N2`, moment: `M [${fU}·${lU}]  +M ${state.bmdPosBottom ? 'ล่าง' : 'บน'} (แกนท้องถิ่น)`, deflection: `Δ [${lU === 'm' ? 'mm' : lU}]`, reactions: `R [${fU}], Mz [${fU}·${lU}]` }[state.activeView];
     if (!text) return;
-    ctx.save(); ctx.font = `bold 11px Sarabun, Inter, sans-serif`; ctx.fillStyle = pal.label; ctx.textAlign = 'right'; ctx.fillText(text, r.width - 12, 18); ctx.restore();
+    ctx.save(); ctx.font = `bold 11px Sarabun, Inter, sans-serif`; ctx.fillStyle = pal.label; ctx.textAlign = 'right'; ctx.fillText(text, r.width - (exporting ? 12 : 56), !exporting && r.width < 600 ? 52 : 18); ctx.restore();
   }
   function drawAxisGizmo(r, pal) {
     const x = 18, y = r.height - 18, len = 30;
@@ -2436,7 +2620,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     const grid = computeGrid(W, H, layers.length), oy = 12;
     layers.forEach((ly, i) => {
       const roomy = ly.key === 'load' && grid.spanY > 0 ? 0.74 : 1; // frames: leave space around for reaction labels
-      const cell = { x: (i % grid.cols) * grid.cw, y: Math.floor(i / grid.cols) * grid.ch, w: grid.cw, h: grid.ch, camX: grid.camX + state.allPan.x, camY: grid.camY + state.allPan.y - (roomy < 1 ? 10 / (grid.scale * roomy) : 0), scale: grid.scale * roomy * state.allZoom };
+      const cell = { x: (i % grid.cols) * grid.cw, y: ALL_TAG_H + Math.floor(i / grid.cols) * grid.ch, w: grid.cw, h: grid.ch, camX: grid.camX + state.allPan.x, camY: grid.camY + state.allPan.y - (roomy < 1 ? 10 / (grid.scale * roomy) : 0), scale: grid.scale * roomy * state.allZoom };
       state.allCells.push(cell);
       ctx.save(); ctx.beginPath(); ctx.rect(cell.x, cell.y, cell.w, cell.h); ctx.clip(); ctx.translate(cell.x, cell.y);
       withView(cell, () => {
@@ -2798,6 +2982,62 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     }
     if (next || state.probe) { state.probe = next; scheduleRender(); }
   }
+  // ----- camera easing (ปุ่มซูม/พอดีจอ/โฟกัส) — ล้อเมาส์ ลาก และ pinch ยังตอบสนองตรง ๆ -----
+  const reduceMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  let camFrame = 0, camGoal = null;
+  const getCam = () => [state.camX, state.camY, state.scaleX, state.scaleY];
+  const setCam = c => { [state.camX, state.camY, state.scaleX, state.scaleY] = c; };
+  function stopCamTween() { if (camFrame) cancelAnimationFrame(camFrame); camFrame = 0; camGoal = null; }
+  function animateCam(change) {
+    if (camGoal) setCam(camGoal);
+    stopCamTween();
+    const from = getCam(); change(); const to = getCam();
+    if (reduceMotion() || from.every((v, i) => v === to[i])) return;
+    setCam(from); camGoal = to; const t0 = performance.now();
+    const step = now => {
+      const k = clamp((now - t0) / 220, 0, 1), e = 1 - (1 - k) ** 3;
+      setCam(from.map((v, i) => k === 1 ? to[i] : i < 2 ? v + (to[i] - v) * e : v * (to[i] / v) ** e));
+      scheduleRender();
+      if (k < 1) camFrame = requestAnimationFrame(step); else { camFrame = 0; camGoal = null; }
+    };
+    camFrame = requestAnimationFrame(step);
+  }
+  // ----- ไฮไลต์จุด/คานแบบ pulse แล้วซูมเข้าหา -----
+  let flash = null, flashFrame = 0;
+  function focusTargets(nodeIds = [], memberIds = []) {
+    const members = memberIds.map(getMember).filter(Boolean), nodes = nodeIds.map(getNode).filter(Boolean);
+    const pts = [...nodes, ...members.flatMap(m => [getNode(m.n1), getNode(m.n2)])];
+    if (!pts.length) return;
+    if (state.activeView !== 'model') setView('model');
+    const xs = pts.map(p => p.x), ys = pts.map(p => p.y), minSpan = 3 / unitZoom();
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), r = viewRect();
+    animateCam(() => {
+      state.camX = (x0 + x1) / 2; state.camY = (y0 + y1) / 2;
+      state.scaleX = state.scaleY = clampScale(Math.min(r.width * 0.6 / Math.max(minSpan, x1 - x0), r.height * 0.5 / Math.max(minSpan, y1 - y0)));
+    });
+    flash = { nodes: nodes.map(n => n.id), members: members.map(m => m.id), t0: performance.now() };
+    cancelAnimationFrame(flashFrame);
+    const tick = now => { if (!flash) return; if (now - flash.t0 > 3200) flash = null; else flashFrame = requestAnimationFrame(tick); scheduleRender(); };
+    flashFrame = requestAnimationFrame(tick);
+  }
+  function drawFlash() {
+    if (!flash || exporting) return;
+    const t = reduceMotion() ? 0.35 : ((performance.now() - flash.t0) % 900) / 900;
+    ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#f59e0b';
+    for (const id of flash.members) {
+      const m = getMember(id); if (!m) continue;
+      const g = getGeom(m), a = w2s(g.n1.x, g.n1.y), b = w2s(g.n2.x, g.n2.y);
+      ctx.globalAlpha = 0.55 - 0.35 * t; ctx.lineWidth = 10 + 10 * t; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc((a.x + b.x) / 2, (a.y + b.y) / 2, 8 + 16 * t, 0, Math.PI * 2); ctx.lineWidth = 2.5; ctx.stroke();
+    }
+    for (const id of flash.nodes) {
+      const n = getNode(id); if (!n) continue; const p = w2s(n.x, n.y);
+      ctx.globalAlpha = 1; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, 13, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1 - t; ctx.beginPath(); ctx.arc(p.x, p.y, 13 + 22 * t, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function zoomBy(factor, at) {
     if (state.activeView === 'all' && state.results) state.allZoom = clamp(state.allZoom * factor, 0.4, 6);
     else {
@@ -2814,6 +3054,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
   }
 
   function onDown(e) {
+    stopCamTween();
     if (e.touches && e.touches.length >= 2) { cancelDraw();
       const t0 = e.touches[0], t1 = e.touches[1];
       state.pinchStartDist = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
@@ -2945,7 +3186,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
   canvas.addEventListener('mouseleave', () => { state.cursor = null; state.probe = null; state.hoverNodeId = state.hoverMemberId = null; scheduleRender(); });
   canvas.addEventListener('touchstart', e => { e.preventDefault(); state.lastTouch = Date.now(); onDown(e); }, { passive: false }); canvas.addEventListener('touchmove', e => { e.preventDefault(); state.lastTouch = Date.now(); onMove(e); }, { passive: false }); canvas.addEventListener('touchend', onUp);
   canvas.addEventListener('touchcancel', e => { state.pendingTap = null; state.isPinching = false; state.pinchStartDist = 0; state.pinchMid = null; onUp(e); });
-  canvas.addEventListener('wheel', e => { e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.12 : 0.89, getPos(e)); }, { passive: false });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); stopCamTween(); zoomBy(e.deltaY < 0 ? 1.12 : 0.89, getPos(e)); }, { passive: false });
 
   function pulseAt(wx, wy) {
     const p = w2s(wx, wy), dot = document.createElement('div');
@@ -3035,13 +3276,15 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
       <div class="grid grid-cols-4 gap-1.5">${sups.map(s => `<label class="nsup-lbl border rounded-xl p-1.5 text-center font-bold cursor-pointer flex flex-col items-center gap-0.5 ${n.support === s ? 'bg-blue-600 text-white border-blue-700' : 'surface-alt'}"><input type="radio" name="nsup" value="${s}" ${n.support === s ? 'checked' : ''} class="hidden">${SUPPORT_ICONS[s]}<span class="text-[9px]">${s.toUpperCase()}</span></label>`).join('')}</div>
       <div class="grid grid-cols-4 gap-1.5 pt-2 border-t border-slate-300/40"><div><label class="text-[10px]">Sup θ°</label><input id="eSupAng" type="number" step="1" value="${n.supAngle || 0}" class="surface-alt w-full mt-1 px-1.5 py-1 border rounded font-mono"></div><div><label class="text-[10px]">kx</label><input id="eKx" type="number" step="any" value="${n.kx || 0}" class="surface-alt w-full mt-1 px-1.5 py-1 border rounded font-mono"></div><div><label class="text-[10px]">ky</label><input id="eKy" type="number" step="any" value="${n.ky || 0}" class="surface-alt w-full mt-1 px-1.5 py-1 border rounded font-mono"></div><div><label class="text-[10px]">kθ</label><input id="eKt" type="number" step="any" value="${n.ktheta || 0}" class="surface-alt w-full mt-1 px-1.5 py-1 border rounded font-mono"></div></div>
       <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-300/40"><div><label class="text-[10px]">Δx Set</label><input id="eDx" type="number" step="any" value="${n.dxSet || 0}" class="surface-alt w-full mt-1 px-1.5 py-1 border rounded font-mono"></div><div><label class="text-[10px]">Δy Set</label><input id="eDy" type="number" step="any" value="${n.dySet || 0}" class="surface-alt w-full mt-1 px-1.5 py-1 border rounded font-mono"></div><div><label class="text-[10px]">θ Set</label><input id="eRz" type="number" step="any" value="${n.rzSet || 0}" class="surface-alt w-full mt-1 px-1.5 py-1 border rounded font-mono"></div></div>
+      <div class="text-[10px] bg-blue-500/10 border border-blue-400/30 rounded-lg px-2 py-1 leading-snug"><b>${tx('การทรุด/เคลื่อนที่ที่กำหนด', 'ทรุด/ขยับที่สั่งเอง', 'Prescribed displacement')}:</b> ${tx('Δx, Δy เป็นแกนโลก (+X ขวา, +Y ขึ้น; ทรุดลง = Δy ติดลบ) หน่วยความยาวของโมเดล, Rz เป็นเรเดียน (ทวนเข็มเป็นบวก), 0 = ไม่กำหนด', 'Δx, Δy วัดตามแกนโลก (ลงคือติดลบ) Rz เป็นเรเดียน ใส่ 0 = ไม่สั่ง', 'Δx, Δy are in global axes (+X right, +Y up; settlement = negative Δy), model length unit; Rz in radians (CCW +); 0 = not prescribed')}<div id="eInclNote" class="mt-0.5 text-amber-600 font-semibold ${n.support === 'roller_inclined' ? '' : 'hidden'}">${tx('Roller เอียง: Δx/Δy ยังเป็นแกนโลก ไม่ใช่แกนของผิวเอียง โดย roller ยังห้ามเคลื่อนตั้งฉากผิว ถ้ากรอกแกนเดียว อีกแกนจะเลื่อนตามผิวเอียง (เช่น Δy ลง ไม่ได้แปลว่าทรุดตั้งฉากผิว)', 'Roller เอียงก็ยังวัดตามแกนโลกนะ กรอกแกนเดียว อีกแกนจะไถลตามผิวเอียงเอง', 'Inclined roller: Δx/Δy are still global, not surface axes. The roller still blocks movement normal to its surface, so with only one value entered the other component follows the slope')}</div></div>
       <div class="grid grid-cols-5 gap-1 pt-2 border-t border-slate-300/40"><div><label class="text-[10px]">Case</label><select id="eLC" class="surface-alt w-full mt-1 px-1 py-1.5 border rounded-lg">${['DL','LL','WL','EQ','T'].map(c => `<option value="${c}" ${(n.loadCase||'DL')===c?'selected':''}>${c}</option>`).join('')}</select></div><div><label class="text-[10px]">Fx</label><input id="eFx" type="number" step="any" value="${n.fx || 0}" class="surface-alt w-full mt-1 px-1 py-1.5 border rounded-lg"></div><div><label class="text-[10px]">Fy</label><input id="eFy" type="number" step="any" value="${n.fy || 0}" class="surface-alt w-full mt-1 px-1 py-1.5 border rounded-lg"></div><div><label class="text-[10px]">Mz</label><input id="eMz" type="number" step="any" value="${n.mz || 0}" class="surface-alt w-full mt-1 px-1 py-1.5 border rounded-lg"></div><div><label class="text-[10px]">Angle°</label><input id="eLAng" type="number" step="1" placeholder="-" value="${n.loadAngle ?? ''}" class="surface-alt w-full mt-1 px-1 py-1.5 border rounded-lg"></div></div>
       <div class="text-[10px] text-purple-600 dark:text-purple-300 bg-purple-500/10 border border-purple-400/30 rounded-lg px-2 py-1"><b>อ้างอิง Angle°:</b> ${state.lang === 'bro' ? I18N.bro.angleRefNode : 'วัดเทียบกับแกนโลก +X (ไปขวา) ทวนเข็มเป็นบวก (+90° = +Y ขึ้น) เมื่อกรอกค่า'}</div>`;
-    document.querySelectorAll('input[name="nsup"]').forEach(r => r.onchange = () => document.querySelectorAll('.nsup-lbl').forEach(lbl => { const chk = lbl.querySelector('input').checked; lbl.className = `nsup-lbl border rounded-xl p-1.5 text-center font-bold cursor-pointer flex flex-col items-center gap-0.5 ${chk ? 'bg-blue-600 text-white border-blue-700' : 'surface-alt'}`; }));
+    document.querySelectorAll('input[name="nsup"]').forEach(r => r.onchange = () => { $('eInclNote').classList.toggle('hidden', r.value !== 'roller_inclined'); document.querySelectorAll('.nsup-lbl').forEach(lbl => { const chk = lbl.querySelector('input').checked; lbl.className = `nsup-lbl border rounded-xl p-1.5 text-center font-bold cursor-pointer flex flex-col items-center gap-0.5 ${chk ? 'bg-blue-600 text-white border-blue-700' : 'surface-alt'}`; }); });
     editSaveFn = () => {
       const prev = captureMemberLengths(), nx = parseFloat(document.getElementById('eX').value), ny = parseFloat(document.getElementById('eY').value);
       if (!Number.isFinite(nx) || !Number.isFinite(ny)) { showToast('พิกัด X/Y ต้องเป็นตัวเลข'); return false; }
-      if (state.nodes.some(o => o.id !== n.id && Math.hypot(o.x - nx, o.y - ny) < minMemberLen())) { showToast('พิกัดนี้ซ้อนกับจุดต่ออื่น'); return false; }
+      const clash = state.nodes.find(o => o.id !== n.id && Math.hypot(o.x - nx, o.y - ny) < minMemberLen());
+      if (clash) { showToast(`พิกัดนี้ซ้อนกับจุดต่อ N${clash.id}`, 3500); focusTargets([clash.id]); return false; }
       if (['eKx', 'eKy', 'eKt'].some(id => parseFloat($(id).value) < 0)) { showToast('ค่าสปริง kx, ky, kθ ต้องไม่ติดลบ'); return false; }
       if (nx !== n.x || ny !== n.y) { n.x = nx; n.y = ny; rescaleLoadsForNode(n.id, prev); }
       const old = { support: n.support, kx: n.kx, ky: n.ky, ktheta: n.ktheta };
@@ -3283,7 +3526,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
   document.getElementById('btnCritSummary').onclick = () => {
     const rows = buildSummaryRows();
     document.getElementById('critSummaryBody').innerHTML = `<table class="w-full text-left border-collapse"><thead><tr class="border-b opacity-75"><th>Member</th><th>L</th><th>Nmax</th><th>Nmin</th><th>Vmax</th><th>Vmin</th><th>Mmax</th><th>Mmin</th><th>Δmax</th></tr></thead><tbody>` + rows.map(r => `<tr data-hm="${r.id}" class="border-b cursor-pointer hover:bg-blue-500/10"><td class="font-bold">M${r.id}</td><td class="font-mono">${r.L}</td><td class="font-mono text-sky-500">${r.nMax}</td><td class="font-mono text-sky-500">${r.nMin}</td><td class="font-mono text-blue-500">${r.vMax}</td><td class="font-mono text-blue-500">${r.vMin}</td><td class="font-mono text-rose-500">${r.mMax}</td><td class="font-mono text-rose-500">${r.mMin}</td><td class="font-mono text-indigo-500">${r.dMax}</td></tr>`).join('') + `</tbody></table>`;
-    document.querySelectorAll('#critSummaryBody tr[data-hm]').forEach(tr => tr.onclick = () => { state.highlightMemberId = Number(tr.dataset.hm); document.getElementById('summaryModal').classList.add('hidden'); scheduleRender(); });
+    document.querySelectorAll('#critSummaryBody tr[data-hm]').forEach(tr => tr.onclick = () => { state.highlightMemberId = Number(tr.dataset.hm); document.getElementById('summaryModal').classList.add('hidden'); focusTargets([], [Number(tr.dataset.hm)]); scheduleRender(); });
     document.getElementById('summaryModal').classList.remove('hidden');
   };
   document.getElementById('btnCsvSummary').onclick = () => { const rows = buildSummaryRows(); downloadCSV('hongtesky_summary.csv', [['Member','L','Nmax','Nmin','Vmax','Vmin','Mmax','Mmin','Dmax_mm'], ...rows.map(r => [`M${r.id}`,r.L,r.nMax,r.nMin,r.vMax,r.vMin,r.mMax,r.mMin,r.dMax])]); };
@@ -3316,7 +3559,6 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
   document.getElementById('btnRunEnvelope').onclick = () => { document.getElementById('envelopeModal').classList.add('hidden'); if (state.activeView !== 'axial' && state.activeView !== 'shear' && state.activeView !== 'moment') setView('moment'); runEnvelopeAnalysis(false); if (state.envelopeActive) showCanvasLoading(); };
   document.getElementById('btnEnvelopeToggle').onclick = () => { if (!state.envelopeActive) { runEnvelopeAnalysis(false); if (state.envelopeActive) showCanvasLoading(); } else { state.envelopeActive = false; updateComboBadge(); scheduleRender(); } };
 
-  const PROJECT_KEY = 'hongtesky_project_name';
   const projectName = () => $('inpProjectName').value.trim() || (isEn() ? 'Untitled Project' : 'โปรเจกต์ไม่มีชื่อ');
   function saveJson() {
     const data = { app: 'Hongtesky Structor', version: 2, projectName: projectName(), ...getModelSnapshot(), envCombos: state.envCombos, selfWeightEnabled: state.selfWeightEnabled, gamma: state.gamma, alpha: state.alpha };
@@ -3361,14 +3603,14 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
 
   let latestExportDataUrl = null;
   document.getElementById('btnExportPng').onclick = () => {
-    try {
-      const dataUrl = renderSnapshot();
-      latestExportDataUrl = dataUrl;
-      document.getElementById('exportPreviewImg').src = dataUrl;
-      document.getElementById('exportImgModal').classList.remove('hidden');
-    } catch (_) {
-      const a = document.createElement('a'); a.download = 'hongtesky_structor.png'; a.href = canvas.toDataURL('image/png'); a.click();
-    }
+    const img = $('exportPreviewImg'), frame = img.parentElement;
+    latestExportDataUrl = null; img.removeAttribute('src'); frame.classList.add('ht-skeleton');
+    $('exportImgModal').classList.remove('hidden');
+    setTimeout(() => { // ให้หน้าจอวาด skeleton ก่อนสร้างภาพ
+      try { latestExportDataUrl = renderSnapshot(); img.src = latestExportDataUrl; }
+      catch (_) { $('exportImgModal').classList.add('hidden'); const a = document.createElement('a'); a.download = 'hongtesky_structor.png'; a.href = canvas.toDataURL('image/png'); a.click(); }
+      frame.classList.remove('ht-skeleton'); scheduleRender();
+    }, 60);
   };
   document.getElementById('btnDownloadExportImg').onclick = () => {
     if (!latestExportDataUrl) return;
@@ -3399,13 +3641,189 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     const rows = buildSummaryRows(), res = state.results, snapImg = renderSnapshot();
     document.getElementById('printReportView').innerHTML = `
       <h1 style="font-size:20px;font-weight:700;margin-bottom:4px;">Hongtesky Structor Web Pro — Structural Report (v1.0 Beta)</h1>
-      <div style="font-size:12px;color:#475569;margin-bottom:10px;">Date: ${new Date().toLocaleString()} • Units: ${state.forceUnit}, ${state.lenUnit} • View: ${state.activeView} • Project: ${escapeHtml(projectName())}<br>Sign: +N tension; +V, +M about member local axes (N1→N2); global +X right, +Y up, +Mz CCW</div>
+      <div style="font-size:12px;color:#475569;margin-bottom:10px;">Date: ${new Date().toLocaleString()} • Units: ${state.forceUnit}, ${state.lenUnit} • View: ${state.activeView} • Project: ${escapeHtml(projectName())}<br>Load combo: ${escapeHtml(comboText())} • ${escapeHtml(selfWeightText())}<br>Sign: +N tension; +V, +M about member local axes (N1→N2); global +X right, +Y up, +Mz CCW</div>
       <div style="border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;margin-bottom:14px;"><img src="${snapImg}" style="width:100%;height:auto;display:block;"></div>
       <h2 style="font-size:15px;font-weight:700;margin-bottom:6px;">1. Reactions & Displacements</h2>
       <table border="1" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:14px;"><thead><tr><th>Node</th><th>Rx</th><th>Ry</th><th>Mz</th><th>dx(mm)</th><th>dy(mm)</th></tr></thead><tbody>${state.nodes.map(n => { const i = res.idxMap.get(n.id)*3; return `<tr><td>N${n.id}</td><td>${fmt(res.R[i])}</td><td>${fmt(res.R[i+1])}</td><td>${fmt(res.R[i+2])}</td><td>${fmt(res.D[i]*lenK()*1000,2)}</td><td>${fmt(res.D[i+1]*lenK()*1000,2)}</td></tr>`; }).join('')}</tbody></table>
       <h2 style="font-size:15px;font-weight:700;margin-bottom:6px;">2. Member Envelope Summary</h2>
       <table border="1" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;font-size:11px;"><thead><tr><th>Member</th><th>L</th><th>Nmax</th><th>Nmin</th><th>Vmax</th><th>Vmin</th><th>Mmax</th><th>Mmin</th><th>Δmax(mm)</th></tr></thead><tbody>${rows.map(r => `<tr><td>M${r.id}</td><td>${r.L}</td><td>${r.nMax}</td><td>${r.nMin}</td><td>${r.vMax}</td><td>${r.vMin}</td><td>${r.mMax}</td><td>${r.mMin}</td><td>${r.dMax}</td></tr>`).join('')}</tbody></table>`;
     window.print();
+  };
+
+  // ----- ตารางแก้พิกัด / หน้าตัด / โหลด / คัดลอกโหลด -----
+  let tableTab = 'nodes', tableDirty = false;
+  const tInput = (v, key, cls = 'w-24') => `<input type="number" step="any" value="${Number.isFinite(+v) ? +(+v).toPrecision(10) : 0}" data-k="${key}" data-orig="${Number.isFinite(+v) ? +(+v).toPrecision(10) : 0}" class="surface-alt border rounded px-1.5 py-1 font-mono text-right ${cls}">`;
+  const tTable = (head, rows) => `<table class="w-full border-collapse whitespace-nowrap"><thead><tr class="border-b opacity-75 text-left">${head.map(h => `<th class="px-1 py-1">${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+  const tCell = c => `<td class="px-1 py-0.5">${c}</td>`;
+  const tError = (msg, nodes = [], members = []) => { $('tableError').textContent = msg; if (nodes.length || members.length) showToast(msg, 3500); return false; };
+  function renderTable() {
+    const u = state.lenUnit, f = state.forceUnit;
+    const tabs = [['nodes', tx('พิกัดจุด', 'พิกัดจุด', 'Nodes')], ['members', tx('หน้าตัดคาน', 'หน้าตัด', 'Members')], ['loads', tx('โหลดคาน', 'โหลด', 'Loads')], ['copy', tx('คัดลอกโหลด', 'ก๊อปโหลด', 'Copy loads')]];
+    $('tableTitle').textContent = tx('ตารางแก้ไขข้อมูล', 'ตารางจูนตัวเลข', 'Table editor');
+    $('tableTabs').innerHTML = tabs.map(([k, n]) => `<button type="button" data-tt="${k}" class="px-2.5 py-1 rounded shrink-0 ${k === tableTab ? 'bg-slate-800 text-white font-bold' : 'border font-semibold'}">${n}</button>`).join('');
+    $('btnTableApply').textContent = tableTab === 'copy' ? tx('คัดลอกไปคานที่เลือก', 'ก๊อปไปเลย', 'Copy to selected') : tx('ใช้ค่านี้', 'จัดไป', 'Apply');
+    $('tableError').textContent = ''; tableDirty = false;
+    const none = `<div class="opacity-60">${tx('ยังไม่มีข้อมูล', 'ว่างเปล่า', 'Nothing here yet')}</div>`, body = $('tableBody');
+    if (tableTab === 'nodes') body.innerHTML = state.nodes.length ? tTable(['Node', `X (${u})`, `Y (${u})`, 'Support'], state.nodes.map(n => `<tr data-id="${n.id}" class="border-b">${tCell(`<b>N${n.id}</b>`)}${tCell(tInput(n.x, 'x'))}${tCell(tInput(n.y, 'y'))}${tCell(n.support)}</tr>`).join('')) : none;
+    else if (tableTab === 'members') body.innerHTML = state.members.length ? tTable(['Member', 'N1–N2', 'Type', `E (${f}/${u}²)`, `A (${u}²)`, `I (${u}⁴)`, 'ΔT (°C)'], state.members.map(m => `<tr data-id="${m.id}" class="border-b">${tCell(`<b>M${m.id}</b>`)}${tCell(`${m.n1}–${m.n2}`)}${tCell(`<select data-k="type" data-orig="${m.type}" class="surface-alt border rounded px-1 py-1"><option value="rigid"${m.type === 'rigid' ? ' selected' : ''}>Rigid</option><option value="pin"${m.type === 'pin' ? ' selected' : ''}>Truss</option></select>`)}${tCell(tInput(m.E, 'E', 'w-28'))}${tCell(tInput(m.A, 'A'))}${tCell(tInput(m.I, 'I', 'w-28'))}${tCell(tInput(m.dT || 0, 'dT', 'w-16'))}</tr>`).join('')) : none;
+    else if (tableTab === 'loads') {
+      const rows = state.members.flatMap(m => m.loads.map(ld => {
+        const main = ld.type === 'point' ? tInput(ld.P || 0, 'P') : ld.type === 'moment' ? tInput(ld.M || 0, 'M') : tInput(ld.w1 || 0, 'w1');
+        const dist = ld.type === 'uniform';
+        return `<tr data-id="${m.id}" data-load="${ld.id}" class="border-b">${tCell(`<b>M${m.id}</b>`)}${tCell({ point: `P (${f})`, moment: `M (${f}·${u})`, uniform: `w (${f}/${u})` }[ld.type])}${tCell(`<select data-k="loadCase" data-orig="${ld.loadCase || 'DL'}" class="surface-alt border rounded px-1 py-1">${['DL', 'LL', 'WL', 'EQ', 'T'].map(c => `<option${(ld.loadCase || 'DL') === c ? ' selected' : ''}>${c}</option>`).join('')}</select>`)}${tCell(ld.axis === 'angle' ? `${ld.angleDeg || 0}°` : `${ld.dir || 'down'}${ld.axis === 'local' ? ' (local)' : ''}`)}${tCell(main)}${tCell(dist ? tInput(ld.w2 ?? ld.w1 ?? 0, 'w2') : '')}${tCell(tInput(ld.x1 || 0, 'x1', 'w-20'))}${tCell(dist ? tInput(ld.x2 ?? getGeom(m).L, 'x2', 'w-20') : '')}${tCell('<label class="text-red-500"><input type="checkbox" data-k="del" class="accent-red-500"> ' + tx('ลบ', 'ทิ้ง', 'Del') + '</label>')}</tr>`;
+      })).join('');
+      body.innerHTML = rows ? tTable(['Member', tx('ชนิด', 'ชนิด', 'Type'), 'Case', tx('ทิศ', 'ทิศ', 'Dir'), tx('ค่า / w1', 'ค่า / w1', 'Value / w1'), 'w2', `x1 (${u})`, `x2 (${u})`, ''], rows) : none;
+    } else {
+      const src = state.members.filter(m => m.loads.length);
+      if (!src.length || state.members.length < 2) body.innerHTML = `<div class="opacity-60">${tx('ต้องมีคานอย่างน้อย 2 ชิ้น และมีโหลดบนคานต้นแบบ', 'ต้องมี 2 คาน และมีโหลดให้ก๊อปก่อน', 'Need at least 2 members and one with loads')}</div>`;
+      else {
+        const sel = [...state.selectedMemberIds];
+        body.innerHTML = `<div class="space-y-2">
+          <label class="font-bold">${tx('คานต้นแบบ', 'ก๊อปจาก', 'Source')} <select id="tcSrc" class="surface-alt border rounded px-2 py-1 ml-1">${src.map(m => `<option value="${m.id}"${sel[0] === m.id ? ' selected' : ''}>M${m.id} (${m.loads.length} ${tx('โหลด', 'โหลด', 'loads')})</option>`).join('')}</select></label>
+          <div class="flex flex-wrap gap-3"><label><input type="radio" name="tcMode" value="add" checked> ${tx('เพิ่มต่อจากโหลดเดิม', 'แปะเพิ่ม', 'Append')}</label><label><input type="radio" name="tcMode" value="replace"> ${tx('แทนที่โหลดเดิม', 'ทับของเก่า', 'Replace')}</label></div>
+          <label class="block"><input type="checkbox" id="tcScale" checked> ${tx('ปรับตำแหน่ง x ตามสัดส่วนความยาวคาน (ไม่ติ๊ก = ใช้ระยะเดิม)', 'ยืด-หดตำแหน่งตามความยาวคาน', 'Scale x positions with member length (off = same distances)')}</label>
+          <div class="font-bold pt-1">${tx('คานปลายทาง', 'ก๊อปไปที่', 'Targets')} <button type="button" id="tcAll" class="border rounded px-2 py-0.5 ml-2 font-semibold">${tx('เลือกทั้งหมด', 'เอาหมด', 'All')}</button></div>
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-1">${state.members.map(m => `<label class="surface-alt border rounded px-2 py-1"><input type="checkbox" data-tc="${m.id}"${sel.slice(1).includes(m.id) ? ' checked' : ''}> M${m.id} <span class="opacity-60">${fmt(getGeom(m).L)}</span></label>`).join('')}</div></div>`;
+        const skipSrc = () => body.querySelectorAll('[data-tc]').forEach(c => { c.disabled = c.dataset.tc === $('tcSrc').value; if (c.disabled) c.checked = false; });
+        $('tcSrc').onchange = skipSrc; skipSrc();
+        $('tcAll').onclick = () => body.querySelectorAll('[data-tc]:not(:disabled)').forEach(c => c.checked = true);
+      }
+    }
+  }
+  // อ่านเฉพาะช่องที่ผู้ใช้แก้จริง เพื่อไม่ให้การปัดเลขตอนแสดงผลเปลี่ยนค่าเดิม
+  function tableChanges() {
+    const out = [];
+    for (const tr of $('tableBody').querySelectorAll('tr[data-id]')) {
+      const ch = {};
+      for (const el of tr.querySelectorAll('[data-k]')) {
+        const k = el.dataset.k;
+        if (k === 'del') { if (el.checked) ch.del = true; }
+        else if (el.tagName === 'SELECT') { if (el.value !== el.dataset.orig) ch[k] = el.value; }
+        else if (el.value.trim() === '' || !Number.isFinite(Number(el.value))) ch.bad = k;
+        else if (Number(el.value) !== Number(el.dataset.orig)) ch[k] = Number(el.value);
+      }
+      if (Object.keys(ch).length) out.push({ id: Number(tr.dataset.id), load: Number(tr.dataset.load), ch });
+    }
+    return out;
+  }
+  function applyTable() {
+    if (tableTab === 'copy') return applyCopyLoads();
+    const changes = tableChanges();
+    const bad = changes.find(c => c.ch.bad);
+    if (bad) return tError(`${tableTab === 'nodes' ? 'N' : 'M'}${bad.id}: ${tx(`ช่อง ${bad.ch.bad} ต้องเป็นตัวเลข`, `ช่อง ${bad.ch.bad} ใส่เลขด้วย`, `${bad.ch.bad} must be a number`)}`);
+    if (!changes.length) { showToast(tx('ไม่มีค่าที่เปลี่ยน', 'ไม่ได้แก้อะไรนี่', 'No changes')); return false; }
+    // ตรวจทั้งหมดก่อน แล้วจึงแก้จริง (สำเร็จทั้งชุดหรือไม่แก้เลย)
+    if (tableTab === 'nodes') {
+      const pos = new Map(state.nodes.map(n => [n.id, { x: n.x, y: n.y }]));
+      changes.forEach(c => Object.assign(pos.get(c.id), c.ch));
+      for (const c of changes) {
+        const p = pos.get(c.id), hit = state.nodes.find(o => o.id !== c.id && Math.hypot(pos.get(o.id).x - p.x, pos.get(o.id).y - p.y) < minMemberLen());
+        if (hit) return tError(tx(`N${c.id} ซ้อนกับ N${hit.id}`, `N${c.id} ทับ N${hit.id}`, `N${c.id} overlaps N${hit.id}`));
+      }
+      const prev = captureMemberLengths();
+      pos.forEach((p, id) => Object.assign(getNode(id), p));
+      for (const m of state.members) { // คานละครั้ง แม้ย้ายทั้งสองปลาย
+        const oldL = prev.get(m.id), L = getGeom(m).L, r = L / oldL; if (!oldL || Math.abs(r - 1) < 1e-12) continue;
+        for (const ld of m.loads) { ld.x1 = clamp((ld.x1 || 0) * r, 0, L); if (ld.x2 !== undefined) ld.x2 = clamp(ld.x2 * r, ld.x1, L); }
+      }
+    } else if (tableTab === 'members') {
+      const badVal = changes.find(c => ['E', 'A', 'I'].some(k => c.ch[k] !== undefined && !(c.ch[k] > 0)));
+      if (badVal) return tError(tx(`M${badVal.id}: E, A, I ต้องมากกว่า 0`, `M${badVal.id}: E A I ต้องเกิน 0`, `M${badVal.id}: E, A, I must be > 0`));
+      changes.forEach(c => { const m = getMember(c.id); Object.assign(m, c.ch); if (c.ch.type) m.hinge1 = m.hinge2 = c.ch.type === 'pin'; });
+    } else {
+      for (const c of changes) {
+        if (c.ch.del) continue;
+        const m = getMember(c.id), ld = m.loads.find(l => l.id === c.load), L = getGeom(m).L, tol = L * 1e-6, x = { ...ld, ...c.ch };
+        const x1 = x.x1 || 0, x2 = x.type === 'uniform' ? (x.x2 ?? L) : x1;
+        if ((c.ch.x1 !== undefined || c.ch.x2 !== undefined) && (x1 < -tol || x2 > L + tol || x2 < x1 - tol)) return tError(tx(`M${c.id}: ตำแหน่งโหลดต้องอยู่ใน 0 ถึง ${fmt(L)} และ x2 ≥ x1`, `M${c.id}: ตำแหน่งโหลดหลุดคาน (0–${fmt(L)})`, `M${c.id}: load position must be within 0–${fmt(L)} and x2 ≥ x1`));
+      }
+      changes.forEach(c => {
+        const m = getMember(c.id);
+        if (c.ch.del) { m.loads = m.loads.filter(l => l.id !== c.load); return; }
+        const ld = m.loads.find(l => l.id === c.load); Object.assign(ld, c.ch);
+        if (ld.type === 'point' && c.ch.x1 !== undefined) ld.x2 = ld.x1;
+      });
+    }
+    commitTable(tx(`แก้แล้ว ${changes.length} แถว (Ctrl+Z เพื่อย้อน)`, `จัดให้ ${changes.length} แถว`, `Updated ${changes.length} rows (Ctrl+Z to undo)`));
+  }
+  function applyCopyLoads() {
+    const src = getMember(Number($('tcSrc')?.value)); if (!src) return false;
+    const targets = [...$('tableBody').querySelectorAll('[data-tc]:checked')].map(c => getMember(Number(c.dataset.tc))).filter(m => m && m !== src);
+    if (!targets.length) return tError(tx('เลือกคานปลายทางก่อน', 'จิ้มคานปลายทางก่อน', 'Select at least one target member'));
+    const replace = document.querySelector('input[name="tcMode"]:checked').value === 'replace', scale = $('tcScale').checked, srcL = getGeom(src).L;
+    const plan = targets.map(m => {
+      const L = getGeom(m).L, r = scale ? L / srcL : 1, tol = L * 1e-6;
+      return { m, L, loads: src.loads.map(ld => ({ ...ld, x1: ld.x1 === undefined ? ld.x1 : ld.x1 * r, x2: ld.x2 === undefined ? ld.x2 : ld.x2 * r })), over: src.loads.some(ld => Math.max(ld.x1 || 0, ld.x2 || 0) * r > L + tol) };
+    });
+    const over = plan.filter(p => p.over).map(p => `M${p.m.id}`);
+    if (over.length) return tError(tx(`ระยะโหลดเกินความยาว ${over.join(', ')} — ติ๊กปรับตามสัดส่วน หรือเอาคานนั้นออก`, `โหลดยาวเกินคาน ${over.join(', ')}`, `Load positions exceed ${over.join(', ')} — enable scaling or deselect`));
+    for (const p of plan) {
+      const copies = p.loads.map(ld => { const o = { ...ld, id: state.nextLoadId++ }; if (o.x1 !== undefined) o.x1 = clamp(o.x1, 0, p.L); if (o.x2 !== undefined) o.x2 = clamp(o.x2, o.x1 || 0, p.L); return o; });
+      p.m.loads = replace ? copies : [...p.m.loads, ...copies];
+    }
+    commitTable(tx(`คัดลอกโหลด M${src.id} ไป ${targets.length} คานแล้ว`, `ก๊อปโหลดไป ${targets.length} คานละ`, `Copied M${src.id} loads to ${targets.length} members`));
+  }
+  function commitTable(msg) {
+    state.results = null; state.envelopeData = null; saveHistory(); updateStatusBar(); runAnalysis(true); scheduleRender(); renderTable(); showToast(msg, 2800);
+  }
+  function openTable() { cancelDraw(); tableTab = 'nodes'; renderTable(); $('tableModal').classList.remove('hidden'); }
+  $('btnTableEdit').onclick = openTable;
+  $('btnTableApply').onclick = applyTable;
+  $('tableTabs').onclick = e => { const b = e.target.closest('[data-tt]'); if (!b) return; if (tableDirty && !confirm(tx('ค่าที่แก้ยังไม่ได้กดใช้ จะทิ้งหรือไม่?', 'ยังไม่กดใช้นะ ทิ้งเลย?', 'Discard unapplied edits?'))) return; tableTab = b.dataset.tt; renderTable(); };
+  $('tableBody').addEventListener('input', () => { tableDirty = tableTab !== 'copy'; });
+
+  // ----- หน้าจัดการโปรเจกต์ -----
+  function renderProjects() {
+    const idx = readIndex();
+    $('projectTitle').textContent = tx('โปรเจกต์ในเบราว์เซอร์นี้', 'งานทั้งหมดในเครื่อง', 'Projects in this browser');
+    $('projectNameLabel').textContent = tx('ชื่อโปรเจกต์นี้', 'ชื่องานนี้', 'Current name');
+    $('btnProjectNew').textContent = tx('+ โปรเจกต์ใหม่', '+ เปิดงานใหม่', '+ New project');
+    $('btnProjectCopy').textContent = tx('ทำสำเนา', 'โคลน', 'Duplicate');
+    $('inpProjectRename').value = currentName();
+    $('projectList').innerHTML = [...idx.list].sort((a, b) => b.savedAt - a.savedAt).map(p => `<div class="flex items-center gap-2 rounded-xl border p-2 ${p.id === activeProjectId ? 'border-blue-500 bg-blue-500/10' : 'surface-alt'}">
+        <button type="button" data-open="${escapeHtml(p.id)}" class="flex-1 min-w-0 text-left"><div class="font-bold truncate">${escapeHtml(p.name)}</div><div class="opacity-60">${new Date(p.savedAt).toLocaleString(isEn() ? 'en-US' : 'th-TH')}${p.id === activeProjectId ? ` • ${tx('กำลังเปิด', 'เปิดอยู่', 'open')}` : ''}</div></button>
+        <button type="button" data-del="${escapeHtml(p.id)}" class="px-2 py-1 text-red-500 font-bold shrink-0"${idx.list.length < 2 ? ' disabled style="opacity:.3"' : ''}>${tx('ลบ', 'ทิ้ง', 'Delete')}</button></div>`).join('');
+  }
+  const storageFail = err => { console.warn(err); showToast(tx('บันทึกในเบราว์เซอร์ไม่ได้ (พื้นที่เต็ม?) — บันทึกไฟล์ JSON สำรองก่อน', 'เซฟลงเครื่องไม่ได้ โหลด JSON เก็บก่อน', 'Browser storage failed — save a JSON backup first'), 5000); return false; };
+  function saveActiveProject() { cancelDraw(); try { writeProject(activeProjectId, currentName(), getModelSnapshot()); return true; } catch (err) { return storageFail(err); } }
+  function enterProject(id, name) { // ล้างสถานะที่ผูกกับโปรเจกต์ก่อนหน้า (undo ไม่ข้ามโปรเจกต์)
+    activeProjectId = id; $('inpProjectName').value = name;
+    try { localStorage.setItem(PROJECT_KEY, name); const i = readIndex(); i.activeId = id; writeIndex(i); } catch (_) {}
+    state.history = []; state.historyIdx = -1; state.selectedMemberIds.clear(); state.selectedNodeIds.clear(); state.results = null; state.envelopeData = null; state.envelopeActive = false; state.probe = null; state.highlightMemberId = null; state.hoverNodeId = state.hoverMemberId = null; flash = null;
+    state.lockL = state.lockA = null; $('chkLockL').checked = $('chkLockA').checked = false;
+    stopAnim(); hideStabilityBanner(); document.getElementById('quickEdit')?.remove(); setView('model');
+    saveHistory(); updateStatusBar(); updateMultiSelectBar(); fitView(); runAnalysis(true);
+  }
+  function openProject(id) {
+    if (id === activeProjectId) return true;
+    const row = readIndex().list.find(p => p.id === id); if (!row) return false;
+    let model;
+    try { model = sanitizeModel(JSON.parse(localStorage.getItem(PROJECT_DATA_PREFIX + id)).model, false); }
+    catch (err) { console.warn(err); showToast(tx('เปิดโปรเจกต์นี้ไม่ได้: ข้อมูลเสียหาย (ยังเก็บข้อมูลไว้ ไม่ได้ลบ)', 'งานนี้อ่านไม่ออก (ยังไม่ลบนะ)', 'Cannot open: project data is damaged (left untouched)'), 5000); return false; }
+    if (!saveActiveProject()) return false;
+    cancelDraw(); const fromUnit = state.lenUnit; applyModel(model); adoptUnit(fromUnit); enterProject(id, row.name); return true;
+  }
+  function createProject(duplicate) {
+    if (!saveActiveProject()) return;
+    const id = newProjectId(), name = (duplicate ? `${currentName()} ${tx('(สำเนา)', '(โคลน)', '(copy)')}` : tx(`โปรเจกต์ ${readIndex().list.length + 1}`, `งานที่ ${readIndex().list.length + 1}`, `Project ${readIndex().list.length + 1}`)).slice(0, 60);
+    const model = duplicate ? JSON.parse(JSON.stringify(getModelSnapshot())) : { ...getModelSnapshot(), nodes: [], members: [], nextNodeId: 1, nextMemberId: 1, nextLoadId: 1, combo: { DL: 1, LL: 1, WL: 0, EQ: 0, T: 0 } };
+    try { writeProject(id, name, model); } catch (err) { storageFail(err); return; }
+    applyModel(JSON.parse(JSON.stringify(model))); enterProject(id, name); renderProjects();
+  }
+  function deleteProject(id) {
+    let idx = readIndex(); const row = idx.list.find(p => p.id === id); if (!row || idx.list.length < 2) return;
+    if (!confirm(tx(`ลบโปรเจกต์ “${row.name}” ถาวร? (Undo ไม่ได้)`, `ลบ “${row.name}” จริงอะ? กู้ไม่ได้นะ`, `Delete “${row.name}” permanently? This cannot be undone.`))) return;
+    if (id === activeProjectId && !idx.list.filter(p => p.id !== id).some(p => openProject(p.id))) return;
+    idx = readIndex(); idx.list = idx.list.filter(p => p.id !== id); writeIndex(idx); localStorage.removeItem(PROJECT_DATA_PREFIX + id); renderProjects();
+  }
+  function openProjects() { saveActiveProject(); renderProjects(); $('projectModal').classList.remove('hidden'); }
+  $('btnProjects').onclick = openProjects;
+  $('btnProjectNew').onclick = () => createProject(false);
+  $('btnProjectCopy').onclick = () => createProject(true);
+  $('inpProjectRename').onchange = e => { $('inpProjectName').value = e.target.value; $('inpProjectName').onchange({ target: $('inpProjectName') }); renderProjects(); };
+  $('projectList').onclick = e => {
+    const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
+    if (d) deleteProject(d.dataset.del); else if (o && openProject(o.dataset.open)) $('projectModal').classList.add('hidden');
   };
 
   function replayAnim(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
@@ -3448,6 +3866,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
 
   document.querySelectorAll('.tool-btn').forEach(b => b.onclick = () => setMode(b.dataset.mode));
   document.querySelectorAll('.view-btn').forEach(b => b.onclick = () => setView(b.dataset.view));
+  $('btnSetThermal').onclick = enableThermal;
   document.getElementById('btnAnalyzeTop').onclick = () => { cancelDraw(); if (!runAnalysis(false)) return; if (state.activeView === 'model') setView('moment'); else showCanvasLoading(); };
   document.getElementById('btnAnimate').onclick = () => state.isAnimating ? stopAnim() : startAnim();
   document.getElementById('btnToggleResults').onclick = () => { const p = document.getElementById('resultsPanel'); p.classList.toggle('hidden'); if (!p.classList.contains('hidden')) { if (!state.results) runAnalysis(true); renderResultsTab(state.activeResultsTab); } };
@@ -3471,6 +3890,22 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     const tag = (e.target && e.target.tagName || '').toLowerCase();
     const typing = ['input','textarea','select'].includes(tag) && !['checkbox', 'radio', 'range'].includes(e.target.type) || e.target?.isContentEditable;
     const key = keyName(e), cmd = e.ctrlKey || e.metaKey, modals = openModals();
+    const quick = document.getElementById('quickEdit');
+    if (quick && !modals.length && (e.key === 'Escape' || (e.key === 'Enter' && quick.contains(e.target) && tag === 'input'))) { e.preventDefault(); quick.querySelector(e.key === 'Escape' ? '[data-no]' : '[data-ok]').click(); return; }
+    const onPanel = modals.length && e.target === modals[modals.length - 1].firstElementChild && modals[modals.length - 1].id !== 'envelopeModal';
+    if (e.key === 'Enter' && modals.length && (tag === 'input' || onPanel) && !e.isComposing) { // Enter = ปุ่มหลักของหน้าต่างนั้น
+      const top = modals[modals.length - 1], ok = { editModal: 'btnSaveEdit', comboModal: 'btnApplyCombo', splitModal: 'btnConfirmSplit', insertMidModal: 'btnConfirmInsertMid', unitModal: 'btnApplyUnit', settingsModal: 'btnApplySettings', tableModal: 'btnTableApply', envelopeModal: 'btnAddEnvCombo' }[top.id];
+      if (ok && !e.target.id.startsWith('nl')) { e.preventDefault(); $(ok).click(); }
+      return;
+    }
+    if (e.key === 'Tab' && modals.length) { // วนโฟกัสอยู่ในหน้าต่างบนสุด
+      const top = modals[modals.length - 1], els = [...top.querySelectorAll('button, input, select, textarea')].filter(x => !x.disabled && x.offsetParent);
+      if (els.length) {
+        const i = els.indexOf(document.activeElement), next = e.shiftKey ? (i <= 0 ? els.length - 1 : i - 1) : (i < 0 || i === els.length - 1 ? 0 : i + 1);
+        e.preventDefault(); els[next].focus();
+      }
+      return;
+    }
     if (e.key === 'Escape') {
       e.preventDefault(); if (typing) e.target.blur();
       if (modals.length) closeModal(modals[modals.length - 1]); else cancelAction();
@@ -3498,7 +3933,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
       return;
     }
     if (PAN_KEYS[e.key]) {
-      e.preventDefault(); const [dx, dy] = PAN_KEYS[e.key];
+      e.preventDefault(); stopCamTween(); const [dx, dy] = PAN_KEYS[e.key];
       if (state.activeView === 'all' && state.results) { const c = state.allCells[0]; if (c) { state.allPan.x += dx * 40 / c.scale; state.allPan.y += dy * 40 / c.scale; } }
       else { state.camX += dx * 40 / state.scaleX; state.camY += dy * 40 / state.scaleY; }
       updatePointer(); scheduleRender(); return;
@@ -3508,16 +3943,28 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     else if (TOOL_KEYS[key]) setMode(TOOL_KEYS[key]);
     else if (key === 'o') $('btnOrtho').click();
     else if (key === 'g') { state.showGrid = !state.showGrid; savePrefs(); scheduleRender(); }
-    else if (key === 'f') fitView();
+    else if (key === 'f') animateCam(fitView);
+    else if (key === 'e') openTable();
+    else if (key === 'j') openProjects();
     else if (key === 'a') $('btnAnalyzeTop').click();
-    else if (key === '+' || key === '=') zoomBy(1.2);
-    else if (key === '-') zoomBy(0.83);
+    else if (key === '+' || key === '=') animateCam(() => zoomBy(1.2));
+    else if (key === '-') animateCam(() => zoomBy(0.83));
   });
   document.addEventListener('keyup', e => {
     if (e.code === 'Space') { state.spaceDown = false; canvas.style.cursor = ''; }
     if (e.key === 'Alt' && state.cursor) { state.cursor.alt = false; updatePointer(); scheduleRender(); }
   });
   window.addEventListener('blur', () => { state.spaceDown = false; canvas.style.cursor = ''; });
+
+  // โฟกัสเข้าหน้าต่างตอนเปิด และคืนที่เดิมตอนปิด (โฟกัสที่กรอบ ไม่เรียกคีย์บอร์ดมือถือ)
+  document.querySelectorAll('div[id$="Modal"]').forEach(modal => {
+    let back = null, open = false;
+    new MutationObserver(() => {
+      const now = !modal.classList.contains('hidden'); if (now === open) return; open = now;
+      if (now) { back = document.activeElement; if (!modal.contains(back)) { const panel = modal.firstElementChild; panel.tabIndex = -1; panel.focus({ preventScroll: true }); } }
+      else if (back?.isConnected && (modal.contains(document.activeElement) || document.activeElement === document.body)) back.focus({ preventScroll: true });
+    }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+  });
 
   // ----- help / onboarding -----
   const HELP_KEY = 'hongtesky_onboarding_hidden_v1';
@@ -3527,8 +3974,7 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
   function rememberHelpChoice() { $('chkHideHelp').onchange({ target: $('chkHideHelp') }); }
 
   // ----- project name, fullscreen -----
-  try { const saved = localStorage.getItem(PROJECT_KEY); if (saved) $('inpProjectName').value = saved; } catch (_) {}
-  $('inpProjectName').onchange = e => { try { localStorage.setItem(PROJECT_KEY, e.target.value); } catch (_) {} };
+    $('inpProjectName').onchange = e => { try { localStorage.setItem(PROJECT_KEY, e.target.value); } catch (_) {} persistModelAutosave(); };
   $('btnFullscreen').classList.toggle('hidden', !document.documentElement.requestFullscreen);
   $('btnFullscreen').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => showToast('เบราว์เซอร์ไม่อนุญาตเต็มจอ')); };
 
@@ -3544,9 +3990,12 @@ const tx = (th, bro, en) => isEn() ? en : state.lang === 'bro' ? bro : th;
     document.querySelectorAll('[data-tpl]').forEach(b => { const S = TPL[b.dataset.tpl] || TPL_OLD[b.dataset.tpl]; if (!S) return; b.innerHTML = `<div style="display:flex;align-items:center;gap:10px">${tplThumb(S)}<div>${b.innerHTML}</div></div>`; });
   }
   document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { loadTemplate(b.dataset.tpl); document.getElementById('wizardModal').classList.add('hidden'); });
-  document.getElementById('btnZoomIn').onclick = () => zoomBy(1.2);
-  document.getElementById('btnZoomOut').onclick = () => zoomBy(0.83);
-  document.getElementById('btnFit').onclick = fitView;
+  document.getElementById('btnZoomIn').onclick = () => animateCam(() => zoomBy(1.2));
+  document.getElementById('btnZoomOut').onclick = () => animateCam(() => zoomBy(0.83));
+  document.getElementById('btnFit').onclick = () => animateCam(fitView);
+  $('btnUndoFloat').onclick = undo;
+  $('btnEmptyDraw').onclick = () => setMode('member_rigid');
+  $('btnEmptyTpl').onclick = () => $('btnWizard').click();
   document.getElementById('btnLang').onclick = () => openLangPicker();
   document.getElementById('btnQuickTheme').onclick = () => applyTheme(state.theme === 'dark' ? 'light' : 'dark');
   document.getElementById('btnToggleMemStyle').onclick = () => { state.memberStyle = state.memberStyle === 'solid' ? 'line' : 'solid'; syncMemStyleUI(); savePrefs(); scheduleRender(); };
@@ -3787,13 +4236,13 @@ function sectionReady() { if (calcSecA > 0 && calcSecI > 0) return true; showToa
     syncOrthoAnglesUI(); syncBmdBtn(); savePrefs(); document.getElementById('settingsModal').classList.add('hidden'); updateStatusBar(); scheduleRender();
   };
   document.getElementById('btnResetSettings').onclick = () => { Object.assign(state, DEFAULT_PREFS); for (const k of ['gridX', 'gridY', 'snapX', 'snapY']) state[k] /= lenK(); applyTheme(state.theme, false); applyLang(state.lang, false); syncMemStyleUI(); syncOrthoAnglesUI(); savePrefs(); document.getElementById('settingsModal').classList.add('hidden'); updateStatusBar(); scheduleRender(); };
-  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { if (b.dataset.close === 'helpModal') rememberHelpChoice(); if (b.dataset.close === 'editModal' && pendingLoadDraft && !confirm('มีข้อมูลโหลดที่ยังไม่ได้กด + Add Load ต้องการปิดโดยไม่บันทึกโหลดนี้หรือไม่?')) return; if (b.dataset.close === 'editModal') pendingLoadDraft = false; document.getElementById(b.dataset.close).classList.add('hidden'); });
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { if (b.dataset.close === 'helpModal') rememberHelpChoice(); if (b.dataset.close === 'tableModal' && tableDirty && !confirm(tx('ค่าที่แก้ยังไม่ได้กดใช้ จะปิดหรือไม่?', 'ยังไม่กดใช้นะ ปิดเลย?', 'Close and discard unapplied edits?'))) return; if (b.dataset.close === 'editModal' && pendingLoadDraft && !confirm('มีข้อมูลโหลดที่ยังไม่ได้กด + Add Load ต้องการปิดโดยไม่บันทึกโหลดนี้หรือไม่?')) return; if (b.dataset.close === 'editModal') pendingLoadDraft = false; document.getElementById(b.dataset.close).classList.add('hidden'); });
   window.addEventListener('resize', resizeCanvas);
   // Panels and banners also change the canvas size; observing the container keeps the drawing undistorted.
   if (window.ResizeObserver) new ResizeObserver(() => resizeCanvas()).observe(container);
 
   loadPrefs(); resizeCanvas();
-  if (restoreModelAutosave()) { saveHistory(); updateStatusBar(); fitView(); runAnalysis(true); showToast('กู้คืนโมเดลล่าสุดจากการบันทึกอัตโนมัติ'); }
+  if (restoreProjects()) { saveHistory(); updateStatusBar(); fitView(); runAnalysis(true); showToast('กู้คืนโมเดลล่าสุดจากการบันทึกอัตโนมัติ'); }
   else loadTemplate('beam3');
   const persistOnExit = () => { cancelDraw(); persistModelAutosave(); };
   window.addEventListener('pagehide', persistOnExit); window.addEventListener('beforeunload', persistOnExit);
@@ -4238,7 +4687,7 @@ function sectionReady() { if (calcSecA > 0 && calcSecI > 0) return true; showToa
       if (e.target.closest('[data-min]')) { const b = box.querySelector('[data-body]'); b.hidden = !b.hidden; return; }
       if (e.target.matches('[data-risk]')) { riskOn = e.target.checked; scheduleRender(); return; }
       const k = e.target.closest('[data-k]')?.dataset.k; if (!k) return;
-      highlight = best[k].at; state.camX = highlight.x; state.camY = highlight.y; scheduleRender();
+      highlight = best[k].at; animateCam(() => { state.camX = highlight.x; state.camY = highlight.y; }); scheduleRender();
     };
   }
   // tap a member's middle (move mode) to edit its length and load values
@@ -4303,6 +4752,9 @@ function sectionReady() { if (calcSecA > 0 && calcSecI > 0) return true; showToa
   }, 60);
 
 })();
+  // ชุดทดสอบภายนอก (tests/run_tests.js) — ไม่ทำงานในการใช้งานปกติ
+  if (typeof window.__HT_TEST__ === 'function') window.__HT_TEST__({ screenOf: id => w2s(getNode(id).x, getNode(id).y), state, addNode, addMember, getNode, getMember, solveForCombo, checkStability, autoFixStability });
+
 })();
 </script>
 <div style="position:fixed;right:6px;bottom:30px;z-index:40;pointer-events:none;font:700 10px sans-serif;color:#fff;background:#d97706;border-radius:999px;padding:2px 8px;opacity:.9">v1.0 Beta</div>
